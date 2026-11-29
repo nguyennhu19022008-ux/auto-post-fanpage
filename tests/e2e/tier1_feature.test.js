@@ -212,7 +212,7 @@ async function run(baseUrl) {
   });
 
   // 1.15 - 1.19: HTML & UI Checks
-  const htmlPath = path.join(__dirname, '..', '..', 'public', 'app.html');
+  const htmlPath = path.join(__dirname, '..', '..', 'public', 'index.html');
   const htmlContent = fs.existsSync(htmlPath) ? fs.readFileSync(htmlPath, 'utf8') : '';
 
   await test('1.15: HTML Structure - Navigation tabs container readiness', async () => {

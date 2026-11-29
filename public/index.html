@@ -3,19 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laptop Vương Gia — Kho Laptop Tuyển Chọn Nhật Bản</title>
+  <title>Laptop Vương Gia — Quản lý &amp; Tự động Đăng bài</title>
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, JetBrains Mono (+ Anton & Space Mono for Slide 0) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- PWA & Mobile App Meta Tags -->
   <meta name="theme-color" content="#F8FAFC" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Laptop Vương Gia" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-  <link rel="stylesheet" href="/css/style.css?v=20261129_v25_storefront">
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+
+  <link rel="stylesheet" href="/css/style.css?v=20261125_v23_clean_daylight">
 </head>
-<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen antialiased">
+<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen">
 
   <!-- ======================== PAGE 0 / SLIDE 0: DESIGN BY VUONGGIA ======================== -->
   <div id="slide0Modal" class="fixed inset-0 bg-[#000000] text-[#FFFFFF] z-[9999] flex flex-col justify-center items-center overflow-hidden transition-opacity duration-300">
+    <!-- Animated Typography Wallpaper: 5 rows inclined -32deg -->
     <div class="slide0-bg-wall">
       <div class="slide0-row"><span>DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
       <div class="slide0-row"><span>DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
@@ -24,313 +35,1207 @@
       <div class="slide0-row"><span>DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp; DESIGN BY VUONGGIA &nbsp;&nbsp;&nbsp;&nbsp;</span></div>
     </div>
 
+    <!-- Central Frosted Glass Certificate Card -->
     <div class="relative z-10 w-full max-w-2xl mx-4 sm:mx-6 p-6 sm:p-8 bg-black/60 backdrop-blur-md border-2 border-white shadow-[0_0_80px_rgba(0,0,0,0.95)] anim-stamp-impact font-mono" id="slide0Card">
+      <!-- Header with Close Button -->
       <div class="flex justify-between items-center border-b border-white/40 pb-3 mb-5">
         <div class="text-[11px] sm:text-xs tracking-wider text-neutral-300 font-bold flex items-center gap-1.5">
+          <span>🛡️</span>
           <span>INTELLECTUAL PROPERTY CERTIFICATE /// 2026</span>
         </div>
-        <button onclick="toggleSlide0Card(false)" title="Đóng bảng để xem toàn cảnh" class="w-8 h-8 flex items-center justify-center bg-black/50 text-white border border-white/60 hover:bg-white hover:text-black font-black transition-all cursor-pointer">
-          ✕
-        </button>
+        <div class="flex items-center gap-2">
+          <span class="bg-white text-black font-bold px-2 py-0.5 text-[10px] tracking-widest">ID: VG-LAPTOPAUTOPOST-2026-IP</span>
+          <button onclick="toggleSlide0Card(false)" class="text-white hover:bg-white hover:text-black border border-white/60 px-2 py-0.5 text-xs font-bold transition" title="Đóng bảng để ngắm typography">✕</button>
+        </div>
       </div>
 
-      <div class="text-center mb-5">
-        <div class="inline-block px-3 py-1 bg-white text-black font-black text-[10px] sm:text-xs tracking-[0.2em] uppercase mb-3">
+      <!-- Headline -->
+      <div class="text-center my-4">
+        <div class="text-[10px] sm:text-xs text-neutral-400 tracking-wider mb-2">CHỨNG NHẬN QUYỀN TÁC GIẢ & THIẾT KẾ ĐỘC BẢN</div>
+        <h1 class="text-4xl sm:text-5xl font-black font-['Anton'] uppercase tracking-tight text-white leading-none">
+          DESIGN BY <span class="bg-white text-black px-3 py-0.5 inline-block -skew-x-6">VUONGGIA</span>
+        </h1>
+        <div class="inline-block mt-3 bg-white text-black px-3 py-1 font-bold text-xs">
           THUỘC QUYỀN SỞ HỮU CỦA VUONGGIA
         </div>
-        <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white flex flex-wrap items-center justify-center gap-2 sm:gap-3" style="font-family: 'Anton', sans-serif; letter-spacing: 0.04em;">
-          <span>DESIGN BY</span>
-          <span class="bg-white text-black px-3 py-0.5 transform -skew-x-6 inline-block shadow-[4px_4px_0_rgba(255,255,255,0.3)]">VUONGGIA</span>
-        </h1>
       </div>
 
-      <div class="bg-black/40 backdrop-blur-sm border border-white/50 p-3.5 sm:p-4 mb-5 text-center">
-        <p class="text-xs sm:text-sm font-bold text-white leading-relaxed tracking-wide">
-          TUYỆT ĐỐI KHÔNG THƯƠNG MẠI, MUA BÁN, SANG NHƯỢNG DƯỚI MỌI HÌNH THỨC SAU KHI ĐÃ SỞ HỮU
+      <!-- Non-commercial Strict Clause -->
+      <div class="bg-neutral-950/80 border border-white/80 p-3 sm:p-4 text-center my-4 text-xs leading-relaxed">
+        <div class="font-bold text-white mb-1 flex items-center justify-center gap-1.5">
+          <span>⚠️</span>
+          <span>ĐIỀU KHOẢN NGHIÊM NGẶT: KHÔNG THƯƠNG MẠI HÓA</span>
+        </div>
+        <p class="text-neutral-300">
+          Hệ thống web và toàn bộ mã nguồn, cấu trúc giao diện, tài nguyên hình ảnh được chuyển giao với điều kiện cam kết: 
+          <strong class="text-white">TUYỆT ĐỐI KHÔNG THƯƠNG MẠI, MUA BÁN, SANG NHƯỢNG DƯỚI MỌI HÌNH THỨC SAU KHI ĐÃ SỞ HỮU.</strong>
         </p>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-        <div class="bg-black/40 backdrop-blur-sm border border-white/40 p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[10px] text-neutral-300 uppercase font-bold tracking-wider">Email Chính Thức</div>
-            <div class="text-xs sm:text-sm font-bold text-white truncate" id="s0Email">nguyennhu19022008@gmail.com</div>
+      <!-- Contacts with 1-Click Copy -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4 text-xs">
+        <div class="bg-neutral-950/80 border border-white/60 p-3">
+          <div class="flex justify-between items-center text-neutral-400 text-[11px] mb-1">
+            <span>✉️ EMAIL:</span>
+            <button onclick="copySlide0Contact('nguyennhu19022008@gmail.com', this)" class="bg-white text-black text-[10px] font-bold px-2 py-0.5 hover:bg-neutral-200 transition">SAO CHÉP</button>
           </div>
-          <button onclick="copySlide0Contact('nguyennhu19022008@gmail.com', this)" class="px-2.5 py-1.5 bg-white text-black text-[10px] font-black uppercase hover:bg-neutral-200 transition-all shrink-0 cursor-pointer">
-            Copy
-          </button>
+          <div class="font-bold text-white break-all text-[11px]">nguyennhu19022008@gmail.com</div>
         </div>
-
-        <div class="bg-black/40 backdrop-blur-sm border border-white/40 p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-[10px] text-neutral-300 uppercase font-bold tracking-wider">Hotline / Zalo</div>
-            <div class="text-xs sm:text-sm font-bold text-white" id="s0Phone">0876637806</div>
+        <div class="bg-neutral-950/80 border border-white/60 p-3">
+          <div class="flex justify-between items-center text-neutral-400 text-[11px] mb-1">
+            <span>📞 HOTLINE / ZALO:</span>
+            <button onclick="copySlide0Contact('0876637806', this)" class="bg-white text-black text-[10px] font-bold px-2 py-0.5 hover:bg-neutral-200 transition">SAO CHÉP</button>
           </div>
-          <button onclick="copySlide0Contact('0876637806', this)" class="px-2.5 py-1.5 bg-white text-black text-[10px] font-black uppercase hover:bg-neutral-200 transition-all shrink-0 cursor-pointer">
-            Copy
-          </button>
+          <div class="font-bold text-white font-['Anton'] text-lg tracking-wider">0876637806</div>
         </div>
       </div>
 
-      <button onclick="closeSlide0()" class="w-full py-3.5 sm:py-4 bg-white text-black font-black text-sm sm:text-base uppercase tracking-widest hover:bg-neutral-200 active:translate-y-0.5 transition-all flex items-center justify-center gap-3 cursor-pointer shadow-[0_0_30px_rgba(255,255,255,0.25)]">
-        <span>VÀO CỬA HÀNG LAPTOP VƯƠNG GIA</span>
-        <span class="text-lg">→</span>
-      </button>
-
-      <div class="text-center mt-3 text-[10px] text-neutral-300 tracking-widest uppercase">
-        Nhấn phím [Enter], [Space] hoặc [→] để tiếp tục
+      <!-- Footer Action -->
+      <div class="pt-4 border-t border-white/30 flex flex-wrap justify-between items-center gap-3">
+        <div class="text-[11px] text-neutral-400">
+          Nhấn <kbd class="border border-white/40 px-1 py-0.5 rounded text-[10px]">[→]</kbd>, <kbd class="border border-white/40 px-1 py-0.5 rounded text-[10px]">[Enter]</kbd> hoặc click nút:
+        </div>
+        <button onclick="closeSlide0Modal()" class="bg-white text-black border-2 border-white px-5 py-2 font-black text-xs hover:bg-neutral-200 transition shadow-[0_0_15px_rgba(255,255,255,0.4)] tracking-wide">
+          VÀO BẢNG ĐIỀU HÀNH TỰ ĐỘNG (PAGE 01) →
+        </button>
       </div>
     </div>
 
-    <div id="slide0MinimalControls" class="hidden fixed bottom-6 inset-x-0 z-20 flex justify-center items-center gap-3 px-4">
-      <button onclick="toggleSlide0Card(true)" class="px-4 py-2.5 bg-black/70 backdrop-blur-md text-white border border-white/60 text-xs font-bold uppercase tracking-wider hover:bg-white hover:text-black transition-all cursor-pointer">
-        Hiện Chứng Nhận Bản Quyền
+    <!-- Floating Reopen Buttons (Visible when Card is closed) -->
+    <div id="slide0FloatingBar" class="fixed bottom-6 left-1/2 -translate-x-1/2 hidden z-20 flex items-center gap-3">
+      <button onclick="toggleSlide0Card(true)" class="bg-black text-white border-2 border-white px-4 py-2 font-bold text-xs hover:bg-white hover:text-black transition">
+        ℹ️ MỞ BẢNG BẢN QUYỀN
       </button>
-      <button onclick="closeSlide0()" class="px-5 py-2.5 bg-white text-black text-xs font-black uppercase tracking-wider hover:bg-neutral-200 transition-all cursor-pointer">
-        Vào Cửa Hàng →
+      <button onclick="closeSlide0Modal()" class="bg-white text-black border-2 border-white px-5 py-2 font-black text-xs hover:bg-neutral-200 transition">
+        VÀO BẢNG ĐIỀU HÀNH →
       </button>
     </div>
   </div>
 
-  <!-- ======================== STOREFRONT SHELL ======================== -->
-  <div id="shopApp" class="min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <a href="/" class="flex items-center gap-2.5 shrink-0">
-          <span class="w-9 h-9 rounded-lg bg-[#0F172A] text-white flex items-center justify-center">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5.25A2.25 2.25 0 015.25 3h13.5A2.25 2.25 0 0121 5.25v9A2.25 2.25 0 0118.75 16.5H5.25A2.25 2.25 0 013 14.25v-9zM2 19.5h20"/></svg>
-          </span>
-          <div>
-            <div class="text-sm sm:text-base font-extrabold text-[#0F172A] leading-tight">Laptop Vương Gia</div>
-            <div class="text-[11px] font-medium text-[#475569] hidden sm:block">Kho máy tuyển chọn Nhật Bản</div>
-          </div>
-        </a>
+  <!-- ======================== MAIN DASHBOARD ======================== -->
+  <div id="mainApp" class="min-h-screen flex flex-col">
 
-        <div class="flex-1 max-w-md hidden md:block">
-          <div class="relative">
-            <svg class="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
-            <input type="text" id="shopSearchInput" oninput="applyShopFilters()" placeholder="Tìm theo mã (#186), tên máy, CPU, RAM..." class="vg-input pl-9 py-2 text-sm" />
+    <!-- Unified Clean Header (64px Desktop, Single-Row Compact on Mobile) -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] sticky top-0 z-40 px-4 lg:px-8">
+      <div class="w-full max-w-[1440px] mx-auto h-16 flex items-center justify-between gap-3">
+
+        <!-- Left: Logo & Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="openSlide0Modal()" class="w-9 h-9 rounded-lg bg-[#0F172A] text-white flex items-center justify-center font-bold text-xs tracking-wider shrink-0 hover:bg-[#1E293B] transition-colors cursor-pointer" title="Xem chứng nhận bản quyền DESIGN BY VUONGGIA">
+            VG
+          </button>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold text-[#0F172A] truncate">Laptop Vương Gia</h1>
           </div>
         </div>
 
+        <!-- Center: Desktop Navigation Tabs (Hidden on < 1024px to prevent mobile clipping & double nav) -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Điều hướng chính">
+          <button onclick="switchTab('cockpit')" id="tabBtn-cockpit" class="vg-nav-tab nav-tab-active">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            <span>Tổng quan</span>
+          </button>
+
+          <button onclick="switchTab('queue')" id="tabBtn-queue" class="vg-nav-tab">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Hàng đợi</span>
+            <span id="queueCount" class="ml-0.5 px-1.5 py-0.5 text-xs font-mono-num font-semibold rounded-full bg-[#F1F5F9] text-[#334155]">0</span>
+          </button>
+
+          <button onclick="switchTab('datapost')" id="tabBtn-datapost" class="vg-nav-tab">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            <span>Kho máy</span>
+            <span id="modelTemplateCountBadge" class="ml-0.5 px-1.5 py-0.5 text-xs font-mono-num font-semibold rounded-full bg-[#F1F5F9] text-[#334155]">0</span>
+          </button>
+
+          <button onclick="switchTab('settings')" id="tabBtn-settings" class="vg-nav-tab">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Tự động &amp; Cài đặt</span>
+          </button>
+        </nav>
+
+        <!-- Right: Status Pill & Primary CTA -->
         <div class="flex items-center gap-2 shrink-0">
-          <a href="https://zalo.me/0876637806" target="_blank" class="vg-btn vg-btn-secondary vg-btn-sm hidden sm:inline-flex">
-            <svg class="w-4 h-4 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"/></svg>
-            <span>0876637806</span>
-          </a>
-          <a href="/app" class="vg-btn vg-btn-ghost vg-btn-sm text-xs">Quản lý</a>
-          <button type="button" onclick="openCartDrawer()" class="vg-btn vg-btn-primary vg-btn-sm relative">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z"/></svg>
-            <span>Giỏ hàng</span>
-            <span id="cartBadgeCount" class="font-mono-num bg-white text-[#1E40AF] px-1.5 py-0.5 rounded text-[11px] font-bold leading-none">0</span>
+          <div id="topFanpageBadge" class="hidden md:inline-flex vg-pill vg-pill-success" title="Fanpage đang kết nối">
+            <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
+            <span class="text-[#065F46]">Fanpage: <strong class="font-semibold text-[#065F46]">Laptop Vương Gia</strong></span>
+          </div>
+
+          <button onclick="showPwaInstallModal()" id="pwaInstallHeaderBtn" class="vg-btn vg-btn-secondary vg-btn-sm" title="Cài đặt ứng dụng về điện thoại">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span class="hidden sm:inline">Cài App</span>
+          </button>
+
+          <button onclick="openManualPostModal()" class="vg-btn vg-btn-primary vg-btn-sm" title="Soạn và đăng nhanh bài viết mới">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Soạn bài mới</span>
           </button>
         </div>
-      </div>
 
-      <!-- Mobile search bar -->
-      <div class="px-4 pb-3 md:hidden">
-        <input type="text" id="shopSearchInputMobile" oninput="syncMobileSearch(this.value)" placeholder="Tìm mã máy (#186), Dell, ThinkPad, HP..." class="vg-input py-2 text-sm" />
       </div>
     </header>
 
-    <!-- Editorial Hero Section (Asymmetrical Split, Solid Ink, Authentic Media) -->
-    <section class="bg-white border-b border-[#E2E8F0]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <h1 class="text-3xl sm:text-5xl font-extrabold text-[#0F172A] tracking-tight leading-[1.12]">
-            Laptop tuyển chọn Nhật Bản, nguyên zin, giá thật.
-          </h1>
-          <p class="text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl">
-            Mỗi chiếc máy đều được kiểm tra kỹ phần cứng, chụp ảnh thực tế từng góc cạnh và niêm yết giá công khai. Tặng đầy đủ sạc zin, túi chống sốc, chuột không dây và cài sẵn phần mềm văn phòng.
-          </p>
+    <!-- Main Workspace Area -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-8 py-6 lg:py-8">
 
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <a href="#catalogSection" class="vg-btn vg-btn-primary px-5 py-3 text-sm sm:text-base">
-              Xem kho máy sẵn có
-            </a>
-            <a href="https://zalo.me/0876637806" target="_blank" class="vg-btn vg-btn-secondary px-5 py-3 text-sm sm:text-base">
-              Tư vấn chọn máy qua Zalo
-            </a>
+      <!-- ==================== TAB 1: TỔNG QUAN ==================== -->
+      <section id="section-cockpit" class="space-y-6">
+
+        <!-- Page Heading & Secondary Utilities -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Tổng quan lịch đăng bài</h2>
+            <p class="text-sm text-[#475569] mt-0.5">Theo dõi bài sắp xuất bản và trạng thái đồng bộ tự động.</p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="triggerCircularFill()" class="vg-btn vg-btn-secondary">
+              <svg class="w-4 h-4 shrink-0 text-[#475569]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Tuần hoàn kho máy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cardless Status Strip (1 clean container divided by hairlines) -->
+        <div class="vg-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0]">
+          <!-- Metric 1: Queue -->
+          <div class="p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-[#475569]">Bài đang chờ đăng</span>
+              <button onclick="switchTab('queue')" class="text-xs font-semibold text-[#2563EB] hover:underline">Xem tất cả</button>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="cockpitQueueTotal" class="text-3xl font-bold font-mono-num text-[#0F172A]">0</span>
+              <span class="text-sm text-[#475569]">bài</span>
+            </div>
+            <p id="cockpitCoverageText" class="text-xs text-[#475569] leading-relaxed">Đang tải dữ liệu hàng đợi...</p>
           </div>
 
-          <div class="grid grid-cols-3 gap-4 pt-5 border-t border-[#E2E8F0] max-w-xl">
+          <!-- Metric 2: Library Models -->
+          <div class="p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-[#475569]">Kho mẫu Laptop</span>
+              <button onclick="switchTab('datapost')" class="text-xs font-semibold text-[#2563EB] hover:underline">Mở kho máy</button>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="cockpitTemplateTotal" class="text-3xl font-bold font-mono-num text-[#0F172A]">0</span>
+              <span class="text-sm text-[#475569]">mẫu máy</span>
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed">Tự động xoay vòng khi kho Zalo chưa có bài mới.</p>
+          </div>
+
+          <!-- Metric 3: Schedule Times -->
+          <div class="p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-[#475569]">Khung giờ tự động</span>
+              <button onclick="switchTab('settings'); switchSettingsSubTab('config');" class="text-xs font-semibold text-[#2563EB] hover:underline">Chỉnh giờ</button>
+            </div>
+            <div id="topSchedulerBadge" class="text-sm xl:text-[15px] font-bold font-mono-num text-[#0F172A] whitespace-nowrap">
+              08:30 · 11:45 · 15:30 · 20:00
+            </div>
+            <p class="text-xs text-[#475569] leading-relaxed">Hệ thống tự động kiểm tra và đăng đúng khung giờ mỗi ngày.</p>
+          </div>
+
+          <!-- Metric 4: Extension & Group Summary Shortcut -->
+          <div class="p-5 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-semibold text-[#475569]">Extension &amp; Hội nhóm</span>
+              <button onclick="switchTab('settings'); switchSettingsSubTab('automation');" class="text-xs font-semibold text-[#2563EB] hover:underline">Cài đặt Auto</button>
+            </div>
             <div>
-              <div class="text-xl sm:text-2xl font-extrabold font-mono-num text-[#0F172A]" id="heroTotalCount">--</div>
-              <div class="text-xs text-[#475569] mt-0.5">Mã máy đang có ảnh</div>
+              <span id="cockpitExtSummaryBadge" class="vg-pill vg-pill-warning">Đang kiểm tra kết nối...</span>
             </div>
-            <div class="border-l border-[#E2E8F0] pl-4">
-              <div class="text-xl sm:text-2xl font-extrabold text-[#0F172A]">7 ngày</div>
-              <div class="text-xs text-[#475569] mt-0.5">Bao test 1 đổi 1</div>
+            <p id="cockpitExtSummaryText" class="text-xs text-[#475569] leading-relaxed">Quản lý đăng Trang Cá Nhân và chia sẻ Hội Nhóm tuần tự.</p>
+          </div>
+        </div>
+
+        <!-- 2-Column Workspace Focus: Left = Next Post Spotlight, Right = Upcoming Schedule List -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Next Post Spotlight (5 cols) -->
+          <div class="lg:col-span-5 vg-surface p-6 space-y-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#E2E8F0]">
+              <h3 class="text-base font-bold text-[#0F172A]">Bài đăng kế tiếp</h3>
+              <span id="cockpitNextSlotBadge" class="vg-pill vg-pill-primary font-mono-num">--:--</span>
             </div>
-            <div class="border-l border-[#E2E8F0] pl-4">
-              <div class="text-xl sm:text-2xl font-extrabold text-[#0F172A]">1–3 tháng</div>
-              <div class="text-xs text-[#475569] mt-0.5">Bảo hành phần cứng</div>
+
+            <div id="cockpitNextPostDetails" class="space-y-2.5">
+              <div class="text-lg font-bold text-[#0F172A] leading-snug" id="cockpitNextPostTitle">
+                Đang kiểm tra hàng đợi...
+              </div>
+              <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
+                <span id="cockpitNextPostPrice" class="text-base font-bold text-[#059669]">---</span>
+                <span id="cockpitCountdown" class="text-sm font-mono-num font-medium text-[#475569]">Đang đếm ngược...</span>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-2.5">
+              <button id="cockpitPublishNowBtn" class="vg-btn vg-btn-primary w-full py-2.5" title="Xuất bản ngay lên cả Fanpage và Facebook Cá Nhân">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                <span>Đăng ngay (Fanpage + Cá nhân)</span>
+              </button>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="cockpitViewNextBtn" class="vg-btn vg-btn-secondary w-full">
+                  <svg class="w-4 h-4 shrink-0 text-[#475569]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                  <span>Xem chi tiết</span>
+                </button>
+                <button onclick="switchTab('settings'); switchSettingsSubTab('automation');" class="vg-btn vg-btn-secondary w-full">
+                  <svg class="w-4 h-4 shrink-0 text-[#475569]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <span>Mở Tự động Nhóm</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Upcoming Timeline List (7 cols) -->
+          <div class="lg:col-span-7 vg-surface overflow-hidden">
+            <div class="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-[#0F172A]">Lịch xuất bản sắp tới</h3>
+                <p class="text-xs text-[#475569] mt-0.5">Các bài viết tiếp theo sẽ tự động lên sóng theo giờ hẹn.</p>
+              </div>
+              <button onclick="loadCockpitStatus()" class="vg-btn vg-btn-secondary vg-btn-sm">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Làm mới</span>
+              </button>
+            </div>
+
+            <div id="cockpitTimelineList" class="divide-y divide-[#E2E8F0] px-4 sm:px-6">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: HÀNG ĐỢI LÊN LỊCH ==================== -->
+      <section id="section-queue" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Hàng đợi lên lịch</h2>
+            <p class="text-sm text-[#475569] mt-0.5">Hệ thống tự động kiểm tra mỗi phút và đăng đúng giờ hẹn. Bấm “Nạp ảnh” nếu bài còn thiếu media.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="openManualPostModal()" class="vg-btn vg-btn-soft-primary">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Thêm bài mới</span>
+            </button>
+            <button onclick="loadPosts()" class="vg-btn vg-btn-secondary">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="queueListContainer" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: KHO MÁY (DATA POST) ==================== -->
+      <section id="section-datapost" class="hidden space-y-6">
+
+        <!-- Clean Page Title, Inline KPI Summary & Actions -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Kho mẫu Laptop</h2>
+              <div class="flex items-center gap-2 text-xs font-medium text-[#475569]">
+                <span class="vg-pill"><strong id="statTotalModels" class="text-[#0F172A] font-mono-num">0</strong> mẫu</span>
+                <span class="vg-pill vg-pill-success"><strong id="statActiveCircular" class="font-mono-num">0</strong> đang tuần hoàn</span>
+                <span class="vg-pill"><strong id="statTotalHdPhotos" class="text-[#0F172A] font-mono-num">0</strong> ảnh HD</span>
+              </div>
+            </div>
+            <p class="text-sm text-[#475569] mt-1">Lưu phôi cấu hình và ảnh chụp HD dùng chung để tự động tạo bài không trùng lặp.</p>
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="openModelTemplateModal(null)" class="vg-btn vg-btn-primary">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Thêm mẫu mới</span>
+            </button>
+            <button onclick="openCircularQueueModal()" class="vg-btn vg-btn-secondary">
+              <svg class="w-4 h-4 shrink-0 text-[#475569]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Hàng đợi tuần hoàn</span>
+            </button>
+            <button onclick="fetchModelTemplates()" class="vg-btn vg-btn-secondary" title="Đồng bộ danh sách từ máy chủ">
+              <svg class="w-4 h-4 shrink-0 text-[#475569]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+              <span>Đồng bộ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Search & Filter Surface -->
+        <div class="vg-surface p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#64748B]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              </span>
+              <input type="text" id="dataPostSearchInput" placeholder="Tìm theo tên máy (ThinkPad T480s, Dell 5350...), CPU, RAM..." class="vg-input pl-9 pr-9" />
+              <button id="dataPostClearSearchBtn" onclick="clearDataPostSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-[#64748B] hover:text-[#0F172A]" aria-label="Xóa từ khóa tìm kiếm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 sm:w-52">
+              <label for="dataPostSortSelect" class="text-xs font-semibold text-[#475569] whitespace-nowrap">Sắp xếp:</label>
+              <select id="dataPostSortSelect" onchange="onDataPostSortChange(this.value)" class="vg-select">
+                <option value="newest">Mới nhất</option>
+                <option value="most_posted">Đăng nhiều nhất</option>
+                <option value="last_posted">Đăng gần nhất</option>
+                <option value="price_asc">Giá: Thấp đến Cao</option>
+                <option value="price_desc">Giá: Cao đến Thấp</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Clean Pill Filter Rows -->
+          <div class="space-y-2.5 pt-2 border-t border-[#E2E8F0]">
+            <div id="brandFilterContainer" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <span class="text-xs font-semibold text-[#475569] mr-1 shrink-0">Hãng:</span>
+              <button type="button" onclick="setBrandFilter('all')" class="brand-filter-chip vg-filter-chip active" data-brand="all">Tất cả</button>
+              <button type="button" onclick="setBrandFilter('Dell')" class="brand-filter-chip vg-filter-chip" data-brand="Dell">Dell</button>
+              <button type="button" onclick="setBrandFilter('HP')" class="brand-filter-chip vg-filter-chip" data-brand="HP">HP</button>
+              <button type="button" onclick="setBrandFilter('ThinkPad')" class="brand-filter-chip vg-filter-chip" data-brand="ThinkPad">ThinkPad</button>
+              <button type="button" onclick="setBrandFilter('Sony VAIO')" class="brand-filter-chip vg-filter-chip" data-brand="Sony VAIO">Sony VAIO</button>
+              <button type="button" onclick="setBrandFilter('Panasonic')" class="brand-filter-chip vg-filter-chip" data-brand="Panasonic">Panasonic</button>
+              <button type="button" onclick="setBrandFilter('Fujitsu')" class="brand-filter-chip vg-filter-chip" data-brand="Fujitsu">Fujitsu</button>
+              <button type="button" onclick="setBrandFilter('Dynabook')" class="brand-filter-chip vg-filter-chip" data-brand="Dynabook">Dynabook</button>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-semibold text-[#475569] mr-1">Tầm giá:</span>
+                <button type="button" onclick="setPriceFilter('all')" class="price-filter-chip vg-filter-chip active" data-price="all">Tất cả</button>
+                <button type="button" onclick="setPriceFilter('under_5m')" class="price-filter-chip vg-filter-chip" data-price="under_5m">Dưới 5Tr</button>
+                <button type="button" onclick="setPriceFilter('5m_8m')" class="price-filter-chip vg-filter-chip" data-price="5m_8m">5Tr - 8Tr</button>
+                <button type="button" onclick="setPriceFilter('8m_12m')" class="price-filter-chip vg-filter-chip" data-price="8m_12m">8Tr - 12Tr</button>
+                <button type="button" onclick="setPriceFilter('above_12m')" class="price-filter-chip vg-filter-chip" data-price="above_12m">Trên 12Tr</button>
+              </div>
+
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-semibold text-[#475569] mr-1">Trạng thái:</span>
+                <button type="button" onclick="setStatusFilter('all')" class="status-filter-chip vg-filter-chip active" data-status="all">Tất cả</button>
+                <button type="button" onclick="setStatusFilter('active')" class="status-filter-chip vg-filter-chip" data-status="active">Đang tuần hoàn</button>
+                <button type="button" onclick="setStatusFilter('paused')" class="status-filter-chip vg-filter-chip" data-status="paused">Tạm dừng</button>
+                <button type="button" onclick="setStatusFilter('never_posted')" class="status-filter-chip vg-filter-chip" data-status="never_posted">Chưa đăng</button>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="lg:col-span-5" id="heroFeaturedBox">
-          <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#F8FAFC]">
-            <div class="aspect-[4/3] bg-[#E2E8F0] flex items-center justify-center text-sm text-[#475569]">
-              Đang tải máy nổi bật...
+        <!-- Model Cards Grid -->
+        <div id="modelTemplatesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <!-- Dynamically populated by renderModelCards -->
+        </div>
+
+        <!-- Loading State -->
+        <div id="dataPostLoadingState" class="hidden py-16 text-center text-[#475569] space-y-2">
+          <div class="inline-block w-7 h-7 border-2 border-[#CBD5E1] border-t-[#2563EB] rounded-full animate-spin"></div>
+          <div class="text-sm font-semibold text-[#0F172A]">Đang tải kho mẫu laptop...</div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="dataPostEmptyState" class="hidden py-16 text-center vg-surface p-8 space-y-3">
+          <div class="w-12 h-12 rounded-full bg-[#F1F5F9] text-[#475569] flex items-center justify-center mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <div class="text-base font-bold text-[#0F172A]">Không tìm thấy mẫu laptop nào</div>
+          <p class="text-sm text-[#475569] max-w-md mx-auto">Không có kết quả khớp với bộ lọc hiện tại. Hãy thử đổi từ khóa hoặc đặt lại bộ lọc.</p>
+          <div class="pt-2 flex justify-center gap-3 flex-wrap">
+            <button onclick="resetDataPostFilters()" class="vg-btn vg-btn-primary">Đặt lại bộ lọc</button>
+            <button onclick="openModelTemplateModal(null)" class="vg-btn vg-btn-secondary">Thêm mẫu mới</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Legacy fallback anchor -->
+      <div id="section-history" class="hidden"></div>
+
+      <!-- ==================== TAB 4: TỰ ĐỘNG & CÀI ĐẶT ==================== -->
+      <section id="section-settings" class="hidden space-y-6">
+
+        <!-- Clean Sub-Tab Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight">Tự động hóa &amp; Cài đặt</h2>
+            <p class="text-sm text-[#475569] mt-0.5">Điều khiển Extension đăng Trang Cá Nhân, chia sẻ Hội Nhóm, xem lịch sử và cấu hình Fanpage.</p>
+          </div>
+
+          <div class="vg-subtab-group" role="tablist">
+            <button type="button" onclick="switchSettingsSubTab('automation')" id="settingsSubTabBtn-automation" class="vg-subtab-btn active">
+              Tự động &amp; Nhóm
+            </button>
+            <button type="button" onclick="switchSettingsSubTab('history')" id="settingsSubTabBtn-history" class="vg-subtab-btn">
+              Bài đã đăng (<span id="historyCount" class="font-mono-num">0</span>)
+            </button>
+            <button type="button" onclick="switchSettingsSubTab('config')" id="settingsSubTabBtn-config" class="vg-subtab-btn">
+              Fanpage &amp; AI
+            </button>
+          </div>
+        </div>
+
+        <!-- Sub-View 1 (Default): Extension Personal Profile & Group Auto-Share -->
+        <div id="settingsAutomationView" class="space-y-6">
+          <div id="cockpitExtensionPanel" class="vg-surface p-5 sm:p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-[#0F172A]">Tự động Trang Cá Nhân &amp; Chia sẻ Hội Nhóm</h3>
+                <p class="text-sm text-[#475569] mt-0.5">Chạy tuần tự trong cửa sổ nền riêng: xác nhận đăng xong mới đóng tab và chờ đủ số giây trước khi mở nhóm kế tiếp.</p>
+              </div>
+              <span id="appExtStatusBadge" class="vg-pill vg-pill-warning font-mono-num">Đang kiểm tra Extension...</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Left: Switches, Numeric Rules & Selected Post (5 cols) -->
+              <div class="lg:col-span-5 space-y-4">
+                <div class="vg-panel-soft p-2 space-y-0.5">
+                  <label class="vg-toggle-row">
+                    <span class="text-sm font-medium text-[#0F172A]">Tự động đăng Trang Cá Nhân khi mở Chrome</span>
+                    <span class="vg-switch">
+                      <input type="checkbox" id="appAutoPersonalEnabled" checked>
+                      <span class="vg-switch-slider"></span>
+                    </span>
+                  </label>
+                  <label class="vg-toggle-row">
+                    <span class="text-sm font-medium text-[#0F172A]">Tự đồng bộ bài Fanpage mới sang Cá Nhân</span>
+                    <span class="vg-switch">
+                      <input type="checkbox" id="appAutoFanpageSync" checked>
+                      <span class="vg-switch-slider"></span>
+                    </span>
+                  </label>
+                  <label class="vg-toggle-row">
+                    <span class="text-sm font-medium text-[#0F172A]">Tự chia sẻ Hội Nhóm sau khi đăng Cá Nhân</span>
+                    <span class="vg-switch">
+                      <input type="checkbox" id="appAutoGroupShareEnabled" checked>
+                      <span class="vg-switch-slider"></span>
+                    </span>
+                  </label>
+                  <label class="vg-toggle-row">
+                    <span class="text-sm font-medium text-[#0F172A]">Đăng hết tất cả nhóm đã lưu mỗi bài</span>
+                    <span class="vg-switch">
+                      <input type="checkbox" id="appShareAllGroups" onchange="onToggleAppShareAllGroups()">
+                      <span class="vg-switch-slider"></span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label for="appGroupsPerPost" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Số nhóm mỗi bài</label>
+                    <input type="number" id="appGroupsPerPost" min="1" max="50" value="3" class="vg-input font-mono-num font-semibold">
+                  </div>
+                  <div>
+                    <label for="appGroupDelaySeconds" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Chờ sau đóng tab (giây)</label>
+                    <input type="number" id="appGroupDelaySeconds" min="0" max="600" value="10" class="vg-input font-mono-num font-semibold" title="Thời gian chờ từ lúc đóng tab nhóm cũ tới lúc mở tab nhóm mới">
+                  </div>
+                </div>
+
+                <div class="vg-panel-soft p-3.5 space-y-2">
+                  <label for="appGroupPostSelect" class="block text-sm font-semibold text-[#0F172A]">Bài dùng để chia sẻ nhóm</label>
+                  <select id="appGroupPostSelect" onchange="renderSelectedGroupPostPreview()" class="vg-select">
+                    <option value="">Tự lấy bài vừa đăng Cá Nhân / Mới nhất</option>
+                  </select>
+                  <div id="appGroupPostPreview" class="text-xs text-[#475569] leading-relaxed line-clamp-2">
+                    Mặc định lấy bài vừa xuất bản gần nhất (kèm link Fanpage &amp; ảnh HD).
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Group URLs, Progress & Action Buttons (7 cols) -->
+              <div class="lg:col-span-7 space-y-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="appTargetGroupUrls" class="text-sm font-semibold text-[#0F172A]">
+                      Danh sách Link Group mục tiêu (<span id="appGroupCountLabel" class="font-mono-num">0</span> nhóm)
+                    </label>
+                    <span id="appGroupQueueInfo" class="text-xs font-mono-num font-semibold text-[#475569]">Chờ chia sẻ: 0 lượt</span>
+                  </div>
+                  <textarea id="appTargetGroupUrls" rows="6" placeholder="https://www.facebook.com/groups/tennhomlaptop/&#10;Hoặc bấm “Quét nhóm đã tham gia” để tự động lấy từ Facebook..." class="vg-textarea font-mono-num text-xs"></textarea>
+                </div>
+
+                <!-- Live Queue Progress Bar -->
+                <div id="appActiveGroupProgress" class="vg-panel-soft px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <span id="appActiveGroupProgressText" class="text-sm font-medium text-[#0F172A]">Trạng thái hàng đợi: Đang rảnh.</span>
+                  <button type="button" onclick="stopGroupQueueFromApp()" id="appStopGroupQueueBtn" class="vg-btn vg-btn-danger-soft vg-btn-sm">
+                    Dừng hàng đợi
+                  </button>
+                </div>
+
+                <!-- Clear Actions Hierarchy -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <button type="button" onclick="saveExtConfigFromApp()" id="appSaveExtBtn" class="vg-btn vg-btn-primary">
+                    Lưu cấu hình Extension
+                  </button>
+                  <button type="button" onclick="shareLatestToGroupsFromApp()" id="appShareGroupsNowBtn" class="vg-btn vg-btn-soft-primary">
+                    Chia sẻ Hội Nhóm ngay
+                  </button>
+                  <button type="button" onclick="scanGroupsFromApp()" id="appScanGroupsBtn" class="vg-btn vg-btn-secondary">
+                    Quét nhóm đã tham gia
+                  </button>
+                  <button type="button" onclick="runDuePersonalFromApp()" id="appRunDuePersonalBtn" class="vg-btn vg-btn-secondary">
+                    Đăng Cá Nhân đến giờ
+                  </button>
+                </div>
+                <div id="appExtActionMsg" class="text-sm font-medium text-[#065F46] min-h-[20px]"></div>
+              </div>
+            </div>
+
+            <!-- Per-Group Execution Logs -->
+            <div class="border-t border-[#E2E8F0] pt-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-[#0F172A]">Nhật ký chia sẻ từng Hội Nhóm (<span id="appGroupLogsCount" class="font-mono-num">0</span>)</h4>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="retryFailedGroupsFromApp()" id="appRetryFailedGroupsBtn" class="vg-btn vg-btn-secondary vg-btn-sm">
+                    Thử lại các nhóm lỗi
+                  </button>
+                  <button type="button" onclick="clearGroupLogsFromApp()" class="vg-btn vg-btn-ghost vg-btn-sm">
+                    Xóa nhật ký
+                  </button>
+                </div>
+              </div>
+              <div id="appGroupLogsList" class="divide-y divide-[#E2E8F0] max-h-64 overflow-y-auto custom-scrollbar text-sm">
+                <div class="py-4 text-[#475569]">Chưa có lịch sử chia sẻ Hội Nhóm nào.</div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Main Catalog -->
-    <main id="catalogSection" class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 flex-1 space-y-6">
-      <!-- Filters Bar -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
-        <div class="flex items-center gap-2 flex-wrap" id="brandFilterGroup">
-          <button type="button" onclick="setBrandFilter('ALL')" data-brand="ALL" class="vg-pill vg-pill-primary cursor-pointer px-3 py-1.5 text-xs">Tất cả hãng</button>
-          <button type="button" onclick="setBrandFilter('HP')" data-brand="HP" class="vg-pill cursor-pointer px-3 py-1.5 text-xs">HP</button>
-          <button type="button" onclick="setBrandFilter('Dell')" data-brand="Dell" class="vg-pill cursor-pointer px-3 py-1.5 text-xs">Dell</button>
-          <button type="button" onclick="setBrandFilter('ThinkPad')" data-brand="ThinkPad" class="vg-pill cursor-pointer px-3 py-1.5 text-xs">ThinkPad</button>
-          <button type="button" onclick="setBrandFilter('Surface')" data-brand="Surface" class="vg-pill cursor-pointer px-3 py-1.5 text-xs">Surface</button>
-          <button type="button" onclick="setBrandFilter('Toshiba')" data-brand="Toshiba" class="vg-pill cursor-pointer px-3 py-1.5 text-xs">Toshiba / Vaio</button>
+        <!-- Sub-View 2: Published History -->
+        <div id="settingsHistoryView" class="hidden space-y-4">
+          <div class="flex justify-between items-center gap-3">
+            <p class="text-sm text-[#475569]">Các bài viết đã được xuất bản lên Fanpage Facebook.</p>
+            <button onclick="loadPosts()" class="vg-btn vg-btn-secondary vg-btn-sm">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Làm mới</span>
+            </button>
+          </div>
+
+          <div id="historyListContainer" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
         </div>
 
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <select id="priceFilterSelect" onchange="applyShopFilters()" class="vg-select w-auto text-xs sm:text-sm py-2">
-            <option value="ALL">Mọi tầm giá</option>
-            <option value="under_5">Dưới 5 triệu</option>
-            <option value="5_to_8">5 – 8 triệu</option>
-            <option value="8_to_12">8 – 12 triệu</option>
-            <option value="above_12">Trên 12 triệu</option>
-          </select>
+        <!-- Sub-View 3: Fanpage & AI Configuration -->
+        <div id="settingsConfigView" class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          <select id="categoryFilterSelect" onchange="applyShopFilters()" class="vg-select w-auto text-xs sm:text-sm py-2">
-            <option value="ALL">Mọi nhu cầu</option>
-            <option value="van-phong">Văn phòng / Học tập</option>
-            <option value="mong-nhe">Mỏng nhẹ di chuyển</option>
-            <option value="cam-ung">Cảm ứng / Xoay 360°</option>
-            <option value="do-hoa">Đồ họa / Máy trạm</option>
-          </select>
+            <!-- Left: Settings Form (7 cols) -->
+            <div class="lg:col-span-7 vg-surface p-6 space-y-6">
+              <div class="space-y-4">
+                <h3 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-3">Kết nối Facebook Fanpage &amp; Gemini AI</h3>
 
-          <select id="sortSelect" onchange="applyShopFilters()" class="vg-select w-auto text-xs sm:text-sm py-2">
-            <option value="newest">Mới nhất</option>
-            <option value="price_asc">Giá thấp → cao</option>
-            <option value="price_desc">Giá cao → thấp</option>
-          </select>
+                <div>
+                  <label for="settingFanpageId" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Fanpage ID</label>
+                  <input type="text" id="settingFanpageId" class="vg-input font-mono-num font-semibold">
+                  <span class="block text-xs text-[#475569] mt-1">ID Fanpage hiện tại: 1154184381110692</span>
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <label for="settingPageToken" class="text-sm font-semibold text-[#0F172A]">Facebook Page Access Token</label>
+                    <button type="button" onclick="testFacebookConnection()" class="text-xs font-semibold text-[#2563EB] hover:underline">Kiểm tra kết nối</button>
+                  </div>
+                  <input type="password" id="settingPageToken" placeholder="Nhập mã Page Access Token (EAAG...)" class="vg-input font-mono-num">
+                  <div id="fbTestResult" class="text-xs mt-1.5"></div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center mb-1.5">
+                    <label for="settingGeminiKey" class="text-sm font-semibold text-[#0F172A]">Google Gemini API Key</label>
+                    <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-xs font-semibold text-[#2563EB] hover:underline">Lấy Key miễn phí ↗</a>
+                  </div>
+                  <input type="password" id="settingGeminiKey" placeholder="Nhập Gemini API Key (AIzaSy...)" class="vg-input font-mono-num">
+                  <span class="block text-xs text-[#475569] mt-1">Gói Free của Google sử dụng miễn phí.</span>
+                </div>
+              </div>
+
+              <div class="space-y-4 pt-2 border-t border-[#E2E8F0]">
+                <h3 class="text-base font-bold text-[#0F172A]">Thông tin cửa hàng &amp; Lịch hẹn</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label for="settingFanpageName" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Tên Fanpage hiển thị</label>
+                    <input type="text" id="settingFanpageName" class="vg-input font-semibold">
+                  </div>
+                  <div>
+                    <label for="settingHotline" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Số điện thoại / Zalo</label>
+                    <input type="text" id="settingHotline" class="vg-input font-mono-num font-semibold">
+                  </div>
+                </div>
+
+                <div>
+                  <label for="settingWarranty" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Chính sách bảo hành cam kết</label>
+                  <textarea id="settingWarranty" rows="2" class="vg-textarea"></textarea>
+                </div>
+
+                <div>
+                  <label for="settingAddress" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Địa chỉ / Chính sách giao hàng</label>
+                  <input type="text" id="settingAddress" class="vg-input">
+                </div>
+
+                <div>
+                  <label for="settingScheduleTimes" class="block text-sm font-semibold text-[#0F172A] mb-1.5">Khung giờ tự động đăng (cách nhau bằng dấu phẩy)</label>
+                  <input type="text" id="settingScheduleTimes" placeholder="08:30, 11:45, 15:30, 20:00" class="vg-input font-mono-num">
+                </div>
+
+                <div class="pt-2">
+                  <button onclick="saveSettingsForm()" class="vg-btn vg-btn-success w-full py-2.5">
+                    Lưu cấu hình hệ thống
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Clean Token Guide (5 cols) -->
+            <div class="lg:col-span-5 vg-surface p-6 space-y-4 text-sm text-[#334155] leading-relaxed">
+              <h3 class="text-base font-bold text-[#0F172A] border-b border-[#E2E8F0] pb-3">Hướng dẫn lấy Token Facebook</h3>
+              <ol class="list-decimal list-inside space-y-2.5">
+                <li>Truy cập <a href="https://developers.facebook.com/tools/explorer/" target="_blank" class="text-[#2563EB] underline font-semibold">Facebook Graph API Explorer</a>.</li>
+                <li>Tại mục <strong>Meta App</strong>: chọn App loại <em>Business / Doanh nghiệp</em>.</li>
+                <li>Tại mục <strong>User or Page</strong>: chọn đúng Trang <strong>Laptop Vương Gia</strong>.</li>
+                <li>Cấp đủ 3 quyền sau:
+                  <ul class="list-disc list-inside ml-4 mt-1 text-xs font-mono-num text-[#0F172A] space-y-1">
+                    <li>pages_show_list</li>
+                    <li>pages_read_engagement</li>
+                    <li>pages_manage_posts</li>
+                  </ul>
+                </li>
+                <li>Bấm <strong>Generate Access Token</strong>, sao chép và dán vào ô bên trái.</li>
+              </ol>
+
+              <div class="vg-panel-soft p-3.5 text-xs text-[#334155]">
+                <strong class="text-[#0F172A]">Trạng thái hiện tại:</strong> Sau khi lưu, hệ thống tự động đăng theo đúng các khung giờ vàng đã cấu hình.
+              </div>
+            </div>
+
+          </div>
         </div>
-      </div>
 
-      <div class="flex items-center justify-between text-xs sm:text-sm text-[#475569]">
-        <span id="catalogResultCount">Đang tải danh sách máy...</span>
-        <button type="button" onclick="resetShopFilters()" id="resetFilterBtn" class="hidden text-[#2563EB] font-semibold hover:underline">Xóa bộ lọc</button>
-      </div>
+      </section>
 
-      <!-- Product Grid -->
-      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-        <!-- Populated by store.js -->
-      </div>
-
-      <div id="productEmptyState" class="hidden py-16 text-center bg-white border border-[#E2E8F0] rounded-xl">
-        <div class="text-base font-bold text-[#0F172A]">Không tìm thấy mẫu laptop phù hợp</div>
-        <p class="text-sm text-[#475569] mt-1">Thử đổi bộ lọc hoặc nhắn trực tiếp Zalo 0876637806 để shop gửi thêm mẫu tại kho.</p>
-        <button type="button" onclick="resetShopFilters()" class="vg-btn vg-btn-secondary vg-btn-sm mt-4">Xem tất cả máy</button>
-      </div>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-[#E2E8F0] mt-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <div class="text-sm font-extrabold text-[#0F172A]">Laptop Vương Gia</div>
-          <p class="text-xs text-[#475569] mt-1">Chuyên laptop xách tay Nhật Bản nguyên zin · Hotline / Zalo: <strong class="text-[#0F172A]">0876637806</strong></p>
-        </div>
-        <div class="flex items-center gap-4 text-xs font-semibold">
-          <a href="https://www.facebook.com/profile.php?id=61590327190720" target="_blank" class="text-[#2563EB] hover:underline">Fanpage Facebook</a>
-          <a href="https://zalo.me/0876637806" target="_blank" class="text-[#2563EB] hover:underline">Zalo Tư Vấn</a>
-          <a href="/app" class="text-[#475569] hover:text-[#0F172A]">Trang quản lý</a>
-        </div>
-      </div>
+    <footer class="border-t border-[#E2E8F0] bg-white py-4 px-6 text-center text-xs text-[#475569]">
+      <div class="font-semibold text-[#0F172A]">DESIGN BY VUONGGIA · Hotline / Zalo: 0876637806 · Email: nguyennhu19022008@gmail.com</div>
     </footer>
+
+    <!-- Mobile Bottom App Dock (Sticky ONLY on < 1024px) -->
+    <nav class="mobile-app-dock" id="mobileAppDock" aria-label="Điều hướng di động">
+      <button onclick="switchTab('cockpit')" id="mobileDockBtn-cockpit" class="mobile-dock-btn active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Tổng quan</span>
+      </button>
+      <button onclick="switchTab('queue')" id="mobileDockBtn-queue" class="mobile-dock-btn">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Hàng đợi</span>
+        <span id="mobileQueueBadge" class="mobile-dock-badge hidden">0</span>
+      </button>
+      <button onclick="switchTab('datapost')" id="mobileDockBtn-datapost" class="mobile-dock-btn">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span>Kho máy</span>
+        <span id="mobileDataPostBadge" class="mobile-dock-badge hidden">0</span>
+      </button>
+      <button onclick="switchTab('settings')" id="mobileDockBtn-settings" class="mobile-dock-btn">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Tự động</span>
+      </button>
+    </nav>
+
   </div>
 
-  <!-- ======================== MODAL CHI TIẾT SẢN PHẨM ======================== -->
-  <div id="productDetailModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) closeProductDetail()">
+  <!-- ==================== MODAL 1: SOẠN BÀI VIẾT MỚI ==================== -->
+  <div id="manualPostModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto" onclick="if(event.target === this) closeManualPostModal()">
     <div class="vg-modal max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="detailCodeBadge" class="vg-pill font-mono-num">#000</span>
-            <span id="detailBrandBadge" class="vg-pill vg-pill-primary">Brand</span>
-          </div>
-          <h2 id="detailTitle" class="text-base sm:text-lg font-extrabold text-[#0F172A] truncate mt-1">Chi tiết laptop</h2>
-        </div>
-        <button type="button" onclick="closeProductDetail()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-12 gap-6 custom-scrollbar">
-        <div class="md:col-span-6 space-y-3">
-          <div class="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#0F172A]">
-            <img id="detailMainImage" src="" alt="Ảnh laptop" class="w-full h-full object-contain" />
-          </div>
-          <div id="detailThumbs" class="flex items-center gap-2 overflow-x-auto pb-1 custom-scrollbar"></div>
-        </div>
-
-        <div class="md:col-span-6 flex flex-col justify-between space-y-4">
-          <div class="space-y-4">
-            <div>
-              <div class="text-xs font-semibold text-[#475569] uppercase tracking-wider">Giá bán công khai</div>
-              <div id="detailPrice" class="text-2xl sm:text-3xl font-extrabold font-mono-num text-[#059669] mt-0.5">0₫</div>
-            </div>
-
-            <div id="detailSpecsGrid" class="grid grid-cols-2 gap-2.5 text-xs"></div>
-
-            <div class="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg space-y-1.5 text-xs text-[#334155]">
-              <div class="font-bold text-[#0F172A]">Quà tặng &amp; Bảo hành tại Vương Gia</div>
-              <div>• Tặng sạc zin, túi chống sốc, chuột không dây, cài sẵn Win/Office</div>
-              <div>• Bao test 1 đổi 1 trong 7 ngày · Bảo hành phần cứng 1–3 tháng</div>
-            </div>
-
-            <div>
-              <div class="text-xs font-bold text-[#0F172A] mb-1">Mô tả chi tiết</div>
-              <pre id="detailDescription" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#334155] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 max-h-48 overflow-y-auto"></pre>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2.5 pt-2">
-            <button type="button" id="detailAddToCartBtn" class="vg-btn vg-btn-secondary flex-1">Thêm vào giỏ</button>
-            <button type="button" id="detailBuyNowBtn" class="vg-btn vg-btn-primary flex-1">Đặt mua / Cọc giữ máy</button>
-            <a href="https://zalo.me/0876637806" target="_blank" class="vg-btn vg-btn-soft-primary w-full">Nhắn Zalo tư vấn nhanh (0876637806)</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================== SLIDE-OVER GIỎ HÀNG & ĐẶT ĐƠN ======================== -->
-  <div id="cartDrawerBackdrop" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-[60] hidden flex justify-end" onclick="if(event.target === this) closeCartDrawer()">
-    <div class="w-full max-w-md bg-white h-full flex flex-col shadow-2xl border-l border-[#E2E8F0]">
-      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex justify-between items-center shrink-0 bg-white">
         <div>
-          <h3 class="text-base font-extrabold text-[#0F172A]">Giỏ hàng &amp; Đặt giữ máy</h3>
-          <p class="text-xs text-[#475569]">Đặt cọc QR giữ máy ngay hoặc thanh toán khi nhận hàng</p>
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A]">Soạn bài viết mới</h3>
+          <p class="text-xs text-[#475569] mt-0.5">Dán thông tin máy lẻ từ Zalo để AI biên tập, nạp ảnh và đăng hoặc lên lịch.</p>
         </div>
-        <button type="button" onclick="closeCartDrawer()" class="vg-btn vg-btn-ghost w-9 h-9 p-0" aria-label="Đóng giỏ hàng">
+        <button type="button" onclick="closeManualPostModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0" aria-label="Đóng cửa sổ">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
-        <!-- Cart items or Order Confirmation rendered by JS -->
-      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1 custom-scrollbar bg-[#F8FAFC]">
+        <!-- Step 1 -->
+        <div class="vg-surface p-4 sm:p-5 space-y-4">
+          <div class="flex justify-between items-center">
+            <label for="rawTextInput" class="text-sm font-bold text-[#0F172A]">1. Nội dung thô từ Zalo</label>
+            <button type="button" onclick="clearRawInput()" class="text-xs font-semibold text-[#DC2626] hover:underline">Xóa trắng</button>
+          </div>
 
-      <div id="cartDrawerFooter" class="p-5 border-t border-[#E2E8F0] bg-[#F8FAFC] space-y-3">
-        <!-- Subtotal & checkout form rendered by JS -->
+          <textarea id="rawTextInput" rows="4" placeholder="Dán bài viết từ nhóm Zalo... (Ví dụ: Mã 046: DELL LATITUDE 3410... Giá 5.5 tr...)" class="vg-textarea font-mono-num text-xs"></textarea>
+
+          <div id="smartMatchBanner" class="hidden p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="text-[#065F46]">
+              <strong>Khớp mẫu trong kho:</strong> <span id="smartMatchModelName" class="font-mono-num font-bold"></span>
+              <span>(Có sẵn <span id="smartMatchPhotoCount" class="font-bold">0</span> ảnh HD)</span>
+            </div>
+            <button type="button" onclick="applySmartMatchMedia()" class="vg-btn vg-btn-success vg-btn-sm">Nạp ảnh có sẵn</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="machineCodeInput" class="block text-xs font-semibold text-[#0F172A] mb-1">Mã máy</label>
+              <input type="text" id="machineCodeInput" placeholder="Ví dụ: 046 hoặc HP-712" class="vg-input font-mono-num font-semibold">
+            </div>
+            <div>
+              <label for="customPriceInput" class="block text-xs font-semibold text-[#0F172A] mb-1">Giá bán niêm yết</label>
+              <input type="text" id="customPriceInput" placeholder="Ví dụ: 5.5 triệu hoặc 5.900.000đ" class="vg-input font-semibold text-[#065F46]">
+            </div>
+          </div>
+
+          <button id="generateBtn" onclick="generateAiContent()" class="vg-btn vg-btn-soft-primary w-full">
+            <span id="generateSpinner" class="hidden inline-block w-4 h-4 border-2 border-[#2563EB] border-t-transparent rounded-full animate-spin"></span>
+            <span>AI tạo bài viết bán hàng</span>
+          </button>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="vg-surface p-4 sm:p-5 space-y-3.5">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-bold text-[#0F172A]">2. Ảnh &amp; Video máy thực tế</label>
+            <span class="vg-pill font-mono-num" id="mediaCountText">0 tệp đã chọn</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="document.getElementById('studioVideoFile').click()" class="vg-btn vg-btn-secondary">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>Thêm video</span>
+            </button>
+            <input type="file" id="studioVideoFile" multiple accept="video/*" class="hidden" onchange="handleFileSelect(event)">
+
+            <button type="button" onclick="document.getElementById('fileInput').click()" class="vg-btn vg-btn-secondary">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>Chọn ảnh</span>
+            </button>
+          </div>
+
+          <div id="dropZone" onclick="document.getElementById('fileInput').click()" class="border border-dashed border-[#94A3B8] hover:border-[#2563EB] hover:bg-[#EFF6FF]/40 rounded-lg p-4 text-center cursor-pointer transition bg-[#F8FAFC]">
+            <input type="file" id="fileInput" multiple accept="image/*,video/*" class="hidden" onchange="handleFileSelect(event)">
+            <div class="text-sm font-medium text-[#334155]">Kéo thả ảnh hoặc video vào đây, hoặc <span class="text-[#2563EB] font-semibold underline">bấm để chọn tệp</span></div>
+          </div>
+
+          <div id="mediaPreviews" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-40 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="vg-surface p-4 sm:p-5 space-y-2.5">
+          <div class="flex justify-between items-center">
+            <label for="finalContentInput" class="text-sm font-bold text-[#0F172A]">3. Nội dung sẵn sàng đăng</label>
+            <span id="contentLengthBadge" class="vg-pill font-mono-num">0 ký tự</span>
+          </div>
+          <textarea id="finalContentInput" rows="7" class="vg-textarea text-sm leading-relaxed" oninput="updateFacebookPreview()"></textarea>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="vg-surface p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-[#475569]">Khung giờ đề xuất kế tiếp</span>
+            <span class="text-sm font-bold text-[#059669] font-mono-num" id="suggestedSlotText">Đang tính toán...</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="schedulePost(true, 'both'); closeManualPostModal();" class="vg-btn vg-btn-primary py-2.5" title="Đăng ngay lên cả Fanpage và Facebook Cá Nhân">
+              Đăng ngay (Fanpage + Cá nhân)
+            </button>
+            <button onclick="schedulePost(false, 'both'); closeManualPostModal();" class="vg-btn vg-btn-success py-2.5" title="Xếp vào hàng đợi giờ vàng">
+              Lên lịch hàng đợi
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden preview container kept for updateFacebookPreview compatibility -->
+        <div class="hidden">
+          <span id="previewPageName"></span>
+          <div id="previewPostContent"></div>
+          <div id="previewMediaContainer"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="shopToastContainer" class="fixed bottom-5 right-5 z-[90] space-y-2 pointer-events-none"></div>
+  <!-- ==================== MODAL 2: XEM CHI TIẾT BÀI VIẾT ==================== -->
+  <div id="postPreviewModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closePostPreviewModal()">
+    <div class="vg-modal max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0] gap-2">
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] truncate" id="previewModalTitle">Chi tiết bài đăng Facebook</h3>
+        <button onclick="closePostPreviewModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-  <script src="/js/store.js?v=20261129_v25_storefront" defer></script>
+      <div id="previewModalMeta" class="flex flex-wrap items-center gap-2 text-xs"></div>
+      <div id="previewModalMedia" class="hidden"></div>
+
+      <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar">
+        <div class="text-xs font-semibold text-[#475569] mb-1.5">Nội dung bài viết</div>
+        <pre id="previewModalContent" class="whitespace-pre-wrap font-sans text-sm text-[#0F172A] leading-relaxed bg-[#F8FAFC] p-4 rounded-lg border border-[#E2E8F0] select-text"></pre>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex justify-between items-center gap-2 flex-wrap" id="previewModalActions">
+        <button onclick="copyPreviewModalContent()" class="vg-btn vg-btn-secondary vg-btn-sm">Sao chép nội dung</button>
+        <div class="flex items-center gap-2 flex-wrap" id="previewModalExtraActions">
+          <button onclick="closePostPreviewModal()" class="vg-btn vg-btn-secondary vg-btn-sm">Đóng lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: HỖ TRỢ ĐĂNG FACEBOOK CÁ NHÂN ==================== -->
+  <div id="personalPostHelperModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5" onclick="if(event.target === this) closePersonalPostHelperModal()">
+    <div class="vg-modal max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0] gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A]" id="personalHelperTitle">Hỗ trợ đăng Facebook Cá Nhân</h3>
+          <p class="text-xs text-[#475569] mt-0.5">Hệ thống đã sao chép chữ và chuẩn bị bộ ảnh HD cho bạn.</p>
+        </div>
+        <button onclick="closePersonalPostHelperModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-lg font-medium text-[#065F46]">
+          1. Nội dung bài viết đã được sao chép vào bộ nhớ tạm (bấm Ctrl+V để dán).
+        </div>
+        <div class="p-3 bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg flex items-center justify-between gap-2 font-medium text-[#1E40AF]">
+          <span>2. Bộ ảnh HD đính kèm (<span id="personalHelperMediaCount">0 ảnh</span>).</span>
+          <button onclick="triggerDownloadCurrentImages()" id="personalHelperDownloadBtn" class="vg-btn vg-btn-secondary vg-btn-sm">Tải lại ảnh</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-[#475569]">Ảnh đính kèm</div>
+        <div id="personalHelperMedia" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-1.5 min-h-[90px] max-h-[170px]">
+        <div class="text-xs font-semibold text-[#475569] flex justify-between items-center">
+          <span>Nội dung bài viết</span>
+          <button onclick="copyCurrentPersonalText()" id="personalHelperCopyBtn" class="text-[#2563EB] font-semibold hover:underline">Sao chép lại</button>
+        </div>
+        <pre id="personalHelperContent" class="whitespace-pre-wrap font-sans text-xs text-[#0F172A] leading-relaxed bg-[#F8FAFC] p-3 rounded-lg border border-[#E2E8F0] select-text"></pre>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-[#475569]">Sang tab Facebook, bấm Ctrl+V và chọn ảnh vừa tải.</div>
+        <button onclick="openFacebookFromHelper()" class="vg-btn vg-btn-primary w-full sm:w-auto">Mở Facebook đăng ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: HƯỚNG DẪN CÀI PWA APP ==================== -->
+  <div id="pwaInstallModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closePwaInstallModal()">
+    <div class="vg-modal max-w-md w-full p-6 space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0]">
+        <h3 class="text-base font-bold text-[#0F172A]">Cài đặt ứng dụng về điện thoại</h3>
+        <button onclick="closePwaInstallModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3.5 p-3.5 vg-panel-soft">
+        <img src="/icons/icon.svg" class="w-12 h-12 rounded-xl border border-[#E2E8F0]" alt="Biểu tượng ứng dụng" />
+        <div>
+          <div class="text-sm font-bold text-[#0F172A]">Laptop Vương Gia</div>
+          <p class="text-xs text-[#475569] mt-0.5">Mở toàn màn hình trực tiếp từ màn hình chính như app độc lập.</p>
+        </div>
+      </div>
+
+      <div id="androidNativeInstallBox" class="hidden">
+        <button onclick="triggerPwaPrompt()" class="vg-btn vg-btn-primary w-full">Cài đặt ngay trong 1 chạm</button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed text-[#334155]">
+        <div class="p-3.5 border border-[#E2E8F0] rounded-lg bg-[#F8FAFC] space-y-1.5">
+          <div class="font-bold text-[#0F172A]">Trên iPhone / iPad (Safari)</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Mở đường dẫn bằng <strong>Safari</strong>.</li>
+            <li>Bấm nút <strong>Chia sẻ</strong> ở thanh dưới màn hình.</li>
+            <li>Chọn <strong>Thêm vào Màn hình chính</strong> rồi bấm <strong>Thêm</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 border border-[#E2E8F0] rounded-lg bg-[#F8FAFC] space-y-1.5">
+          <div class="font-bold text-[#0F172A]">Trên Android (Chrome)</div>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>Bấm nút <strong>Menu 3 chấm</strong> ở góc trên bên phải.</li>
+            <li>Chọn <strong>Cài đặt ứng dụng</strong> hoặc <strong>Thêm vào Màn hình chính</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-[#E2E8F0] flex justify-end">
+        <button onclick="closePwaInstallModal()" class="vg-btn vg-btn-secondary">Đóng lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: THÊM / SỬA MODEL TEMPLATE ==================== -->
+  <div id="modelTemplateModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeModelTemplateModal()">
+    <div class="vg-modal max-w-3xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0]">
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A]" id="modelTemplateModalTitle">Thêm mẫu máy mới</h3>
+        <button onclick="closeModelTemplateModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="modelTemplateForm" onsubmit="handleModelTemplateSubmit(event)" class="space-y-4 text-sm">
+        <input type="hidden" id="templateFormId" value="" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+          <div class="sm:col-span-4">
+            <label for="templateFormBrand" class="block text-xs font-semibold text-[#0F172A] mb-1">Hãng sản xuất <span class="text-[#DC2626]">*</span></label>
+            <select id="templateFormBrand" class="vg-select font-semibold" required>
+              <option value="Dell">Dell</option>
+              <option value="HP">HP</option>
+              <option value="ThinkPad">ThinkPad</option>
+              <option value="Sony VAIO">Sony VAIO</option>
+              <option value="Panasonic">Panasonic</option>
+              <option value="Fujitsu">Fujitsu</option>
+              <option value="Dynabook">Dynabook</option>
+              <option value="Surface">Surface</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-8">
+            <label for="templateFormModelName" class="block text-xs font-semibold text-[#0F172A] mb-1">Tên Model Laptop <span class="text-[#DC2626]">*</span></label>
+            <input type="text" id="templateFormModelName" placeholder="Ví dụ: ThinkPad T480s, Dell Latitude 5350..." class="vg-input font-semibold" required />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="templateFormCpu" class="block text-xs font-semibold text-[#0F172A] mb-1">CPU <span class="text-[#DC2626]">*</span></label>
+            <input type="text" id="templateFormCpu" placeholder="Core i5-8350U" class="vg-input font-mono-num text-xs" required />
+          </div>
+          <div>
+            <label for="templateFormRam" class="block text-xs font-semibold text-[#0F172A] mb-1">RAM <span class="text-[#DC2626]">*</span></label>
+            <input type="text" id="templateFormRam" placeholder="16GB DDR4" class="vg-input font-mono-num text-xs" required />
+          </div>
+          <div>
+            <label for="templateFormSsd" class="block text-xs font-semibold text-[#0F172A] mb-1">Ổ cứng SSD</label>
+            <input type="text" id="templateFormSsd" placeholder="256GB NVMe" class="vg-input font-mono-num text-xs" />
+          </div>
+          <div>
+            <label for="templateFormScreen" class="block text-xs font-semibold text-[#0F172A] mb-1">Màn hình</label>
+            <input type="text" id="templateFormScreen" placeholder='14.0" FHD IPS' class="vg-input text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="templateFormPriceMin" class="block text-xs font-semibold text-[#0F172A] mb-1">Giá tối thiểu (VNĐ)</label>
+            <input type="number" id="templateFormPriceMin" placeholder="6500000" class="vg-input font-mono-num" />
+          </div>
+          <div>
+            <label for="templateFormPriceMax" class="block text-xs font-semibold text-[#0F172A] mb-1">Giá tối đa (VNĐ)</label>
+            <input type="number" id="templateFormPriceMax" placeholder="7500000" class="vg-input font-mono-num" />
+          </div>
+          <div>
+            <label for="templateFormPriceDisplay" class="block text-xs font-semibold text-[#0F172A] mb-1">Giá hiển thị</label>
+            <input type="text" id="templateFormPriceDisplay" placeholder="Ví dụ: 6.9 triệu" class="vg-input font-semibold text-[#065F46]" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-4 flex-wrap pt-1">
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="templateFormTouch" class="w-4 h-4 accent-[#2563EB] rounded cursor-pointer" />
+            <span class="text-sm font-medium text-[#0F172A]">Màn hình cảm ứng (Touchscreen)</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <label for="templateFormStatus" class="text-sm font-semibold text-[#0F172A]">Trạng thái:</label>
+            <select id="templateFormStatus" class="vg-select w-auto">
+              <option value="active">Đang tuần hoàn</option>
+              <option value="paused">Tạm dừng</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="templateFormBasePrompt" class="block text-xs font-semibold text-[#0F172A] mb-1">Phôi bài viết mẫu / Điểm nổi bật dòng máy</label>
+          <textarea id="templateFormBasePrompt" rows="3" placeholder="Điểm nổi bật làm phôi cho AI viết bài..." class="vg-textarea"></textarea>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label for="templateFormMediaUrls" class="text-xs font-semibold text-[#0F172A]">Album ảnh HD (mỗi link một dòng)</label>
+          </div>
+          <textarea id="templateFormMediaUrls" rows="3" placeholder="https://..." class="vg-textarea font-mono-num text-xs"></textarea>
+          <div class="mt-2 flex items-center gap-2.5 flex-wrap">
+            <label class="vg-btn vg-btn-secondary vg-btn-sm cursor-pointer">
+              <span>Tải ảnh lên Supabase</span>
+              <input type="file" id="templateFormUploadFile" multiple accept="image/*,video/*" class="hidden" onchange="handleTemplateFormFileUpload(event)" />
+            </label>
+            <span id="templateFormUploadStatus" class="text-xs text-[#475569]"></span>
+          </div>
+          <div id="templateFormMediaPreview" class="flex gap-2 overflow-x-auto py-2"></div>
+        </div>
+
+        <div class="pt-3 border-t border-[#E2E8F0] flex justify-end items-center gap-2.5">
+          <button type="button" onclick="closeModelTemplateModal()" class="vg-btn vg-btn-secondary">Hủy bỏ</button>
+          <button type="submit" id="templateFormSubmitBtn" class="vg-btn vg-btn-primary">Lưu mẫu máy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: KHO ẢNH HD CỦA MẪU MÁY ==================== -->
+  <div id="mediaManagerModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeMediaManagerModal()">
+    <div class="vg-modal max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0] gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A] truncate" id="mediaManagerTitle">Kho ảnh HD</h3>
+          <p class="text-xs text-[#475569] font-mono-num" id="mediaManagerSubtitle">Storage Bucket: laptop-media</p>
+        </div>
+        <button onclick="closeMediaManagerModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="vg-panel-soft p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1 min-w-[240px]">
+          <input type="text" id="mediaManagerAddUrlInput" placeholder="Dán link ảnh công khai (https://...)" class="vg-input font-mono-num text-xs" />
+          <button type="button" onclick="addUrlToMediaManager()" class="vg-btn vg-btn-secondary vg-btn-sm shrink-0">Thêm link</button>
+        </div>
+        <label class="vg-btn vg-btn-primary vg-btn-sm cursor-pointer">
+          <span>Tải ảnh từ máy</span>
+          <input type="file" id="mediaManagerFileInput" multiple accept="image/*,video/*" class="hidden" onchange="handleMediaManagerUpload(event)" />
+        </label>
+      </div>
+
+      <div id="mediaManagerUploadStatus" class="hidden text-xs font-semibold text-[#1E40AF] py-1"></div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar">
+        <div id="mediaManagerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-1">
+          <!-- Populated by JS -->
+        </div>
+        <div id="mediaManagerEmpty" class="hidden py-12 text-center text-[#475569]">
+          <div class="text-sm font-bold text-[#0F172A]">Chưa có ảnh HD nào cho mẫu máy này</div>
+          <p class="text-xs mt-1">Tải ảnh thực tế lên để tự động nạp khi tạo bài viết.</p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex justify-between items-center gap-2">
+        <span class="text-xs font-mono-num font-semibold text-[#475569]" id="mediaManagerCounter">0 ảnh HD</span>
+        <button onclick="closeMediaManagerModal()" class="vg-btn vg-btn-secondary">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: HÀNG ĐỢI TUẦN HOÀN ==================== -->
+  <div id="circularQueueModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeCircularQueueModal()">
+    <div class="vg-modal max-w-3xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0] gap-2">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A]">Hàng đợi tuần hoàn bài đăng</h3>
+          <p class="text-xs text-[#475569] mt-0.5">Tự động xoay vòng và AI viết lại nội dung khác nhau khi kho Zalo chưa có bài mới.</p>
+        </div>
+        <button onclick="closeCircularQueueModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="vg-panel-soft p-3.5 flex items-center justify-between gap-3">
+        <div class="text-xs text-[#334155]">
+          <strong class="text-[#0F172A]">Chống trùng lặp:</strong> Mỗi lượt đăng tự động đổi văn phong AI luân phiên 4 góc tiếp cận khác nhau.
+        </div>
+        <button onclick="fetchCircularQueue()" class="vg-btn vg-btn-secondary vg-btn-sm shrink-0">Cập nhật</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-2.5 pr-1 custom-scrollbar" id="circularQueueModalList">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="circularQueueModalEmpty" class="hidden py-12 text-center text-[#475569]">
+        <div class="text-sm font-bold text-[#0F172A]">Hàng đợi tuần hoàn đang trống</div>
+        <p class="text-xs mt-1">Bấm “Tuần hoàn” tại một mẫu máy trong Kho máy để đưa vào danh sách.</p>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex justify-between items-center gap-2">
+        <span class="text-xs font-mono-num font-semibold text-[#475569]" id="circularQueueCountText">0 bài trong hàng đợi</span>
+        <button onclick="closeCircularQueueModal()" class="vg-btn vg-btn-secondary">Đóng lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: POPUP QUẢN LÝ MEDIA BÀI ĐĂNG ==================== -->
+  <div id="postMediaModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closePostMediaModal()">
+    <div class="vg-modal max-w-4xl w-full p-5 sm:p-6 space-y-4 max-h-[92vh] flex flex-col">
+      <div class="flex justify-between items-center pb-3 border-b border-[#E2E8F0] gap-2">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-bold text-[#0F172A] truncate" id="postMediaModalTitle">Media bài đăng</h3>
+          <p class="text-xs text-[#475569]" id="postMediaModalSubtitle">Xem ảnh lớn ngay tại chỗ, tải thêm hoặc dán Ctrl+V</p>
+        </div>
+        <button type="button" onclick="closePostMediaModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="postMediaDropZone" class="border border-dashed border-[#CBD5E1] bg-[#F8FAFC] hover:border-[#2563EB] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3 transition-colors">
+        <div class="flex items-center gap-2.5 text-xs text-[#475569]">
+          <svg class="w-5 h-5 text-[#2563EB] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+          <span>Kéo thả ảnh/video vào đây, nhấn <strong class="text-[#0F172A]">Ctrl+V</strong> để dán ảnh từ clipboard, hoặc chọn từ máy.</span>
+        </div>
+        <label class="vg-btn vg-btn-primary vg-btn-sm cursor-pointer shrink-0">
+          <span>Chọn ảnh / video</span>
+          <input type="file" id="postMediaFileInput" multiple accept="image/*,video/*" class="hidden" onchange="handlePostMediaUpload(this.files); this.value='';" />
+        </label>
+      </div>
+
+      <div id="postMediaUploadStatus" class="hidden text-xs font-semibold text-[#1E40AF]"></div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar">
+        <div id="postMediaGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 p-1">
+          <!-- Populated by JS -->
+        </div>
+        <div id="postMediaEmpty" class="hidden py-12 text-center text-[#475569]">
+          <div class="text-sm font-bold text-[#0F172A]">Bài đăng này chưa có ảnh hoặc video</div>
+          <p class="text-xs mt-1">Chọn ảnh từ máy hoặc dán Ctrl+V để bổ sung ngay, bài sẽ tự sẵn sàng đăng.</p>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex justify-between items-center gap-2">
+        <span class="text-xs font-mono-num font-semibold text-[#475569]" id="postMediaCounter">0 tệp media</span>
+        <button type="button" onclick="closePostMediaModal()" class="vg-btn vg-btn-secondary">Đóng lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 9: LIGHTBOX XEM ẢNH / VIDEO PHÓNG TO ==================== -->
+  <div id="mediaLightboxModal" class="fixed inset-0 bg-[#0F172A]/90 backdrop-blur-sm z-[80] hidden flex flex-col items-center justify-center p-3 sm:p-6" onclick="if(event.target === this) closeMediaLightbox()">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white pb-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="mediaLightboxCounter" class="text-xs font-mono-num font-semibold px-2.5 py-1 rounded bg-white/10 text-white">1 / 1</span>
+        <span id="mediaLightboxCaption" class="text-xs sm:text-sm text-slate-200 truncate"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a id="mediaLightboxOriginalLink" href="#" target="_blank" class="text-xs font-semibold px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-white transition-colors">Mở ảnh gốc</a>
+        <button type="button" onclick="closeMediaLightbox()" class="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors" aria-label="Đóng xem ảnh">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative w-full max-w-5xl flex-1 min-h-0 flex items-center justify-center">
+      <button type="button" id="mediaLightboxPrevBtn" onclick="navigateMediaLightbox(-1)" class="absolute left-1 sm:left-3 z-10 w-10 h-10 rounded-full bg-[#0F172A]/75 hover:bg-[#0F172A] border border-white/20 text-white flex items-center justify-center transition-colors" aria-label="Ảnh trước">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+      </button>
+
+      <div id="mediaLightboxStage" class="w-full h-full flex items-center justify-center px-12 sm:px-16">
+        <!-- Populated by JS -->
+      </div>
+
+      <button type="button" id="mediaLightboxNextBtn" onclick="navigateMediaLightbox(1)" class="absolute right-1 sm:right-3 z-10 w-10 h-10 rounded-full bg-[#0F172A]/75 hover:bg-[#0F172A] border border-white/20 text-white flex items-center justify-center transition-colors" aria-label="Ảnh tiếp theo">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=20261126_v24_media_popup" defer></script>
 </body>
 </html>
