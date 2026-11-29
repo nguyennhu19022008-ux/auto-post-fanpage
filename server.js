@@ -1248,7 +1248,7 @@ app.get('/api/shop/products', async (req, res) => {
   try {
     const [posts, templates] = await Promise.all([
       getPosts(),
-      dataPostService.listModelTemplates({}).catch(() => [])
+      dataPostService.getModelTemplates({}).catch(() => [])
     ]);
 
     const products = [];
