@@ -1227,17 +1227,31 @@ function extractShopSpecs(text, fallbackName = '') {
 
 function cleanProductTitle(post) {
   const name = String(post.machineName || '').trim();
-  if (name && !/^Laptop\s*#\d+/i.test(name) && !name.includes('<script')) {
+  if (name && !/^Laptop\s*#?\d*$/i.test(name) && !name.includes('<script') && !/cấu hình chi tiết/i.test(name)) {
     return name;
   }
   const lines = String(post.content || '').split('\n').map(s => s.trim()).filter(Boolean);
   for (const line of lines) {
+    const codeMatch = line.match(/MÃ\s*#?[A-Z0-9-]+\s*[:\-—.]+\s*(.+)$/i);
+    if (codeMatch && codeMatch[1]) {
+      const candidate = codeMatch[1].replace(/[^\p{L}\p{N}\s\-\/().+]+/gu, ' ').replace(/\s+/g, ' ').trim();
+      if (candidate.length >= 4 && !/cấu hình chi tiết/i.test(candidate)) {
+        return candidate.slice(0, 90);
+      }
+    }
+  }
+  for (const line of lines) {
     const cleaned = line
-      .replace(/^[^\p{L}\p{N}]+/gu, '')
-      .replace(/^(?:\[[^\]]+\]\s*[-—:]?\s*)/g, '')
-      .replace(/^(?:MÃ|CODE)\s*#?[A-Z0-9-]+\s*[:\-—.]?\s*/i, '')
+      .replace(/^[^\p{L}\p{N}\[]+/gu, '')
+      .replace(/\[[^\]]*\]\s*[-—:]?\s*/g, '')
+      .replace(/^(?:MÃ|CODE)\s*#?[A-Z0-9-]+\s*[:\-—.]*\s*/i, '')
+      .replace(/[^\p{L}\p{N}\s\-\/().+]+/gu, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
-    if (cleaned.length >= 6 && !cleaned.toLowerCase().startsWith('giá ')) {
+    if (
+      cleaned.length >= 6 &&
+      !/^(giá|cấu hình|quà tặng|bảo hành|hotline|liên hệ|cam kết|tình trạng)/i.test(cleaned)
+    ) {
       return cleaned.slice(0, 90);
     }
   }
