@@ -161,6 +161,11 @@
             <span class="text-[#065F46]">Fanpage: <strong class="font-semibold text-[#065F46]">Laptop Vương Gia</strong></span>
           </div>
 
+          <button onclick="downloadExtensionPackage(this)" id="downloadExtensionHeaderBtn" class="vg-btn vg-btn-secondary vg-btn-sm" title="Tự động tải Chrome Extension v1.7.4 (.zip)">
+            <svg class="w-4 h-4 shrink-0 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span class="hidden sm:inline">Tải Extension</span>
+          </button>
+
           <button onclick="showPwaInstallModal()" id="pwaInstallHeaderBtn" class="vg-btn vg-btn-secondary vg-btn-sm" title="Cài đặt ứng dụng về điện thoại">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
             <span class="hidden sm:inline">Cài App</span>
@@ -237,9 +242,12 @@
 
           <!-- Metric 4: Extension & Group Summary Shortcut -->
           <div class="p-5 flex flex-col justify-between gap-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-[#475569]">Extension &amp; Hội nhóm</span>
-              <button onclick="switchTab('settings'); switchSettingsSubTab('automation');" class="text-xs font-semibold text-[#2563EB] hover:underline">Cài đặt Auto</button>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="downloadExtensionPackage(this)" class="text-xs font-semibold text-[#0F172A] hover:text-[#2563EB] underline underline-offset-2">Tải .zip</button>
+                <button onclick="switchTab('settings'); switchSettingsSubTab('automation');" class="text-xs font-semibold text-[#2563EB] hover:underline">Cài đặt Auto</button>
+              </div>
             </div>
             <div>
               <span id="cockpitExtSummaryBadge" class="vg-pill vg-pill-warning">Đang kiểm tra kết nối...</span>
@@ -483,7 +491,13 @@
                 <h3 class="text-base sm:text-lg font-bold text-[#0F172A]">Tự động Trang Cá Nhân &amp; Chia sẻ Hội Nhóm</h3>
                 <p class="text-sm text-[#475569] mt-0.5">Chạy tuần tự trong cửa sổ nền riêng: xác nhận đăng xong mới đóng tab và chờ đủ số giây trước khi mở nhóm kế tiếp.</p>
               </div>
-              <span id="appExtStatusBadge" class="vg-pill vg-pill-warning font-mono-num">Đang kiểm tra Extension...</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="appExtStatusBadge" class="vg-pill vg-pill-warning font-mono-num">Đang kiểm tra Extension...</span>
+                <button type="button" onclick="downloadExtensionPackage(this)" class="vg-btn vg-btn-secondary vg-btn-sm" title="Tải gói Chrome Extension mới nhất v1.7.4">
+                  <svg class="w-4 h-4 shrink-0 text-[#2563EB]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>Tải Extension v1.7.4</span>
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -1236,6 +1250,58 @@
     </div>
   </div>
 
-  <script src="/js/app.js?v=20261126_v24_media_popup" defer></script>
+  <!-- ==================== MODAL 10: TẢI & HƯỚNG DẪN CÀI CHROME EXTENSION ==================== -->
+  <div id="extensionInstallModal" class="fixed inset-0 bg-[#0F172A]/60 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-3 sm:p-4" onclick="if(event.target === this) closeExtensionInstallModal()">
+    <div class="vg-modal max-w-xl w-full p-5 sm:p-6 space-y-5">
+      <div class="flex justify-between items-start gap-3 pb-3 border-b border-[#E2E8F0]">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-mono-num font-semibold text-[#065F46] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-0.5 rounded mb-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
+            Đang tự động tải xuống · v1.7.4
+          </span>
+          <h3 class="text-lg font-bold text-[#0F172A]">Cài đặt Chrome Extension Laptop Vương Gia</h3>
+          <p class="text-xs text-[#475569] mt-0.5">Tệp <code class="font-mono-num font-semibold text-[#0F172A]">zalo-autopost-extension.zip</code> vừa được tải về máy bạn.</p>
+        </div>
+        <button type="button" onclick="closeExtensionInstallModal()" class="vg-btn vg-btn-ghost w-9 h-9 p-0 shrink-0" aria-label="Đóng">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <ol class="space-y-3.5 text-sm text-[#334155]">
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white font-mono-num text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+          <div>
+            <strong class="text-[#0F172A]">Giải nén tệp .zip vừa tải</strong> vào một thư mục cố định (ví dụ <code class="font-mono-num text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">Documents\vg-extension</code>) để không lỡ tay xóa mất.
+          </div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white font-mono-num text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+          <div class="space-y-1.5 flex-1">
+            <div><strong class="text-[#0F172A]">Mở trang quản lý tiện ích Chrome</strong> bằng địa chỉ bên dưới rồi bật công tắc <strong class="text-[#0F172A]">Chế độ dành cho nhà phát triển (Developer mode)</strong> ở góc phải trên:</div>
+            <div class="flex items-center gap-2">
+              <code class="flex-1 font-mono-num text-xs bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] px-2.5 py-1.5 rounded select-all">chrome://extensions</code>
+              <button type="button" onclick="copyChromeExtensionsUrl(this)" class="vg-btn vg-btn-secondary vg-btn-sm shrink-0">Sao chép</button>
+            </div>
+          </div>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#0F172A] text-white font-mono-num text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+          <div>
+            Bấm nút <strong class="text-[#0F172A]">Tải tiện ích đã giải nén (Load unpacked)</strong> → chọn thư mục vừa giải nén (có chứa <code class="font-mono-num text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">manifest.json</code>) → tải lại trang này (<kbd class="font-mono-num text-xs border border-[#CBD5E1] px-1 py-0.5 rounded">F5</kbd>) là kết nối ngay.
+          </div>
+        </li>
+      </ol>
+
+      <div class="pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2.5">
+        <button type="button" onclick="downloadExtensionPackage(this, false)" class="vg-btn vg-btn-primary vg-btn-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Tải lại file .zip (v1.7.4)</span>
+        </button>
+        <button type="button" onclick="closeExtensionInstallModal()" class="vg-btn vg-btn-secondary vg-btn-sm">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js?v=20261227_v25_ext_download" defer></script>
 </body>
 </html>

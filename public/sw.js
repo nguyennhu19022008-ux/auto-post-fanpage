@@ -1,8 +1,8 @@
-const CACHE_NAME = 'vg-laptop-app-v24';
+const CACHE_NAME = 'vg-laptop-app-v25';
 const STATIC_ASSETS = [
   '/',
   '/css/style.css?v=20261125_v23_clean_daylight',
-  '/js/app.js?v=20261126_v24_media_popup',
+  '/js/app.js?v=20261227_v25_ext_download',
   '/manifest.json',
   '/icons/icon.svg'
 ];
@@ -36,8 +36,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // 1. API calls: Always Network Only (or offline JSON error)
-  if (url.pathname.startsWith('/api/')) {
+  // 1. API & Extension downloads: Always Network Only
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/downloads/')) {
     event.respondWith(
       fetch(event.request).catch(() => {
         return new Response(JSON.stringify({ error: 'Mất kết nối mạng' }), {

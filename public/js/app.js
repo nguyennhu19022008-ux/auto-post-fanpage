@@ -3758,6 +3758,10 @@ document.addEventListener('keydown', (e) => {
   if (pm && !pm.classList.contains('hidden') && e.key === 'Escape') {
     closePostMediaModal();
   }
+  const extModal = document.getElementById('extensionInstallModal');
+  if (extModal && !extModal.classList.contains('hidden') && e.key === 'Escape') {
+    closeExtensionInstallModal();
+  }
 });
 
 document.addEventListener('paste', (e) => {
@@ -3787,6 +3791,64 @@ document.addEventListener('DOMContentLoaded', () => {
     if (files && files.length > 0) handlePostMediaUpload(files);
   });
 });
+
+// ======================== AUTO-DOWNLOAD CHROME EXTENSION ========================
+const EXTENSION_DOWNLOAD_VERSION = '1.7.4';
+const EXTENSION_DOWNLOAD_URL = `/downloads/zalo-autopost-extension.zip?v=${EXTENSION_DOWNLOAD_VERSION}`;
+
+function downloadExtensionPackage(triggerBtn, showGuide = true) {
+  const link = document.createElement('a');
+  link.href = EXTENSION_DOWNLOAD_URL;
+  link.download = `zalo-autopost-extension-v${EXTENSION_DOWNLOAD_VERSION}.zip`;
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  if (typeof showToast === 'function') {
+    showToast(`Đang tải Chrome Extension v${EXTENSION_DOWNLOAD_VERSION} (.zip)...`);
+  }
+  if (showGuide) {
+    openExtensionInstallModal();
+  }
+}
+
+function openExtensionInstallModal() {
+  const modal = document.getElementById('extensionInstallModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeExtensionInstallModal() {
+  const modal = document.getElementById('extensionInstallModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function copyChromeExtensionsUrl(btn) {
+  const url = 'chrome://extensions';
+  const done = () => {
+    if (btn) {
+      const prev = btn.textContent;
+      btn.textContent = 'Đã chép';
+      setTimeout(() => { btn.textContent = prev; }, 1800);
+    }
+    if (typeof showToast === 'function') {
+      showToast('Đã sao chép chrome://extensions — dán lên thanh địa chỉ Chrome để mở.');
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    });
+  } else {
+    done();
+  }
+}
 
 
 
