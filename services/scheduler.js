@@ -8,6 +8,7 @@ const { sendPostPublishedTelegram, sendMediaReminderTelegram } = require('./tele
 const {
   upsertPostToDb,
   fetchAllPostsFromDb,
+  fetchDueQueuedPostsFromDb,
   fetchSettingsFromDb,
   saveSettingsToDb
 } = require('./supabase');
@@ -196,11 +197,14 @@ async function checkAndPublishDuePosts() {
   const settings = await getSettings();
   if (settings.autoPostEnabled === false) return;
 
-  const posts = await getPosts();
   const now = new Date();
+  const windowIso = new Date(now.getTime() + 26 * 60 * 1000).toISOString();
+  const isTestMode = process.env.VG_TEST_MODE === '1';
+  const duePosts = await fetchDueQueuedPostsFromDb(windowIso);
+  const changedPosts = new Map();
   let hasUpdates = false;
 
-  for (const post of posts) {
+  for (const post of duePosts) {
     if (!post.scheduledTime) continue;
     const scheduledDate = new Date(post.scheduledTime);
     const diffMs = scheduledDate.getTime() - now.getTime();
@@ -225,6 +229,7 @@ async function checkAndPublishDuePosts() {
         await sendMediaReminderTelegram(post, quickUploadUrl, settings);
         post.mediaReminderSent = true;
         hasUpdates = true;
+        changedPosts.set(post.id, post);
       } catch (err) {
         console.error('[Scheduler] Gửi mail/telegram nhắc ảnh thất bại:', err.message);
       }
@@ -242,6 +247,7 @@ async function checkAndPublishDuePosts() {
             post.mediaFiles = matchRes.template.media_files;
             readyMedia = true;
             hasUpdates = true;
+            changedPosts.set(post.id, post);
             console.log(`[Scheduler] 📸 Tự động bù ${post.mediaFiles.length} ảnh HD từ template [${matchRes.template.model_name}] cho bài [${post.id}]`);
           }
         } catch (e) {}
@@ -254,6 +260,7 @@ async function checkAndPublishDuePosts() {
         post.skippedAt = new Date().toISOString();
         post.lastMessage = 'Tự động bỏ qua không đăng lên Facebook do chưa nhận được hình ảnh/video.';
         hasUpdates = true;
+        changedPosts.set(post.id, post);
       } else {
         // If has cloudLink and no local mediaFiles, append link to content
         if (post.cloudLink && (!post.mediaFiles || post.mediaFiles.length === 0)) {
@@ -268,8 +275,12 @@ async function checkAndPublishDuePosts() {
   }
 
   if (hasUpdates) {
-    await savePosts(posts);
-    for (const p of posts) {
+    if (isTestMode) {
+      const allPosts = await getPosts();
+      const updated = allPosts.map(p => changedPosts.get(p.id) || p);
+      await savePosts(updated);
+    }
+    for (const p of changedPosts.values()) {
       try {
         await upsertPostToDb(p);
       } catch (e) {

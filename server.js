@@ -1,5 +1,6 @@
 process.env.TZ = 'Asia/Ho_Chi_Minh';
 const express = require('express');
+const crypto = require('crypto');
 const cors = require('cors');
 const multer = require('multer');
 const path = require('path');
@@ -20,7 +21,10 @@ const {
   uploadToSupabaseStorage,
   deleteFromSupabaseStorage,
   upsertPostToDb,
-  deletePostFromDb
+  deletePostFromDb,
+  fetchDuePersonalPostsFromDb,
+  fetchCockpitSummaryFromDb,
+  queryPostsFromDb
 } = require('./services/supabase');
 const { normalizeMachineCode, isValidMachineCode, deduplicateItemsByCode } = require('./utils/dedup');
 const { inspectMedia } = require('./services/mediaFilter');
@@ -75,28 +79,19 @@ app.get('/api/settings', async (req, res) => {
 // 1.1. Autonomous Cockpit Status Overview
 app.get('/api/cockpit/status', async (req, res) => {
   try {
-    const posts = await getPosts();
-    const queuedPosts = posts.filter(p => p.status === 'queued' || p.status === 'processing' || p.status === 'pending_media' || p.status === 'skipped_no_media');
-    const historyPosts = posts.filter(p => p.status === 'posted');
-    const templates = await dataPostService.getModelTemplates();
-
-    const sortedQueued = [...queuedPosts].sort((a, b) => {
-      const tA = new Date(a.scheduled_time || a.scheduledTime || 0).getTime();
-      const tB = new Date(b.scheduled_time || b.scheduledTime || 0).getTime();
-      return tA - tB;
-    });
-
-    const nextPost = sortedQueued[0] || null;
-    const lastPost = sortedQueued[sortedQueued.length - 1] || null;
+    const [summary, templates] = await Promise.all([
+      fetchCockpitSummaryFromDb(),
+      dataPostService.getModelTemplates()
+    ]);
 
     res.json({
       success: true,
-      queueCount: queuedPosts.length,
-      historyCount: historyPosts.length,
+      queueCount: summary.queueCount || 0,
+      historyCount: summary.historyCount || 0,
       templateCount: templates.length,
-      nextPost,
-      scheduledUntil: lastPost ? (lastPost.scheduled_time || lastPost.scheduledTime) : null,
-      recentUpcoming: sortedQueued.slice(0, 6)
+      nextPost: summary.nextPost || null,
+      scheduledUntil: summary.scheduledUntil || null,
+      recentUpcoming: Array.isArray(summary.recentUpcoming) ? summary.recentUpcoming : []
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -396,6 +391,21 @@ app.post('/api/batch-schedule', async (req, res) => {
   }
 });
 
+// Lightweight Posts Summary (must be declared before /api/posts/:id)
+app.get('/api/posts/summary', async (req, res) => {
+  try {
+    const summary = await fetchCockpitSummaryFromDb();
+    res.json({
+      success: true,
+      queueCount: summary.queueCount || 0,
+      historyCount: summary.historyCount || 0,
+      upcoming: summary.recentUpcoming || []
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // Get single post details
 app.get('/api/posts/:id', async (req, res) => {
   try {
@@ -520,11 +530,35 @@ app.get('/api/next-slot', async (req, res) => {
   }
 });
 
-// 7. Get All Posts (Queued, Posted, Draft)
+// 7. Get All Posts (Backward-compatible array by default; opt-in filtering & paged=1)
 app.get('/api/posts', async (req, res) => {
   try {
-    const posts = await getPosts();
-    res.json(posts);
+    const hasPaged = req.query.paged === '1';
+    const hasQueryOptions = ['status', 'limit', 'cursor', 'fields'].some(k => req.query[k] !== undefined);
+
+    if (!hasPaged && !hasQueryOptions) {
+      const posts = await getPosts();
+      return res.json(posts);
+    }
+
+    const result = await queryPostsFromDb({
+      status: req.query.status,
+      limit: req.query.limit !== undefined ? Number(req.query.limit) : undefined,
+      cursor: req.query.cursor,
+      fields: req.query.fields,
+      paged: hasPaged
+    });
+
+    if (!hasPaged) {
+      return res.json(Array.isArray(result) ? result : (result.items || []));
+    }
+
+    const items = Array.isArray(result) ? result : (result.items || []);
+    res.json({
+      items,
+      nextCursor: Array.isArray(result) ? null : (result.nextCursor || null),
+      hasMore: Array.isArray(result) ? false : Boolean(result.hasMore)
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -693,7 +727,15 @@ app.post('/api/extension/push-post', async (req, res) => {
 
           const originalName = `zalo_${finalCode}_${i + 1}${ext}`;
           const uploaded = await uploadToSupabaseStorage(buffer, originalName, mime);
-          if (uploaded) {
+          if (uploaded && uploaded.error === 'STORAGE_EGRESS_QUOTA') {
+            return res.status(402).json({
+              success: false,
+              target,
+              error: 'STORAGE_EGRESS_QUOTA',
+              message: 'Supabase Storage đã vượt quota Egress (HTTP 402).'
+            });
+          }
+          if (uploaded && uploaded.url) {
             uploadedMediaFiles.push(uploaded);
             console.log(`[Extension] ✅ Đã lưu media #${i + 1} lên Supabase Storage:`, uploaded.url);
           }
@@ -828,52 +870,23 @@ app.post('/api/extension/push-post', async (req, res) => {
 app.get('/api/extension/due-personal-posts', async (req, res) => {
   try {
     const includeFanpage = req.query.includeFanpage !== '0';
-    const posts = await getPosts();
-    const now = Date.now();
-    const maxLookbackMs = 24 * 60 * 60 * 1000;
+    const duePosts = await fetchDuePersonalPostsFromDb(includeFanpage);
 
-    const duePosts = [];
-    for (const post of posts) {
-      if (!post || !post.id) continue;
-      if ((post.lastMessage || '').includes('[PERSONAL_DONE]')) continue;
+    const etagPayload = (Array.isArray(duePosts) ? duePosts : []).map(post => ({
+      id: post.id ?? null,
+      status: post.status ?? null,
+      scheduledTime: post.scheduledTime ?? null,
+      postedAt: post.postedAt ?? null,
+      lastMessage: post.lastMessage ?? null,
+      createdAt: post.createdAt ?? null
+    }));
+    const etag = `"${crypto.createHash('sha256').update(JSON.stringify(etagPayload)).digest('hex')}"`;
 
-      const mediaFiles = Array.isArray(post.mediaFiles) ? post.mediaFiles : [];
-      const mediaUrls = mediaFiles
-        .map(m => (typeof m === 'string' ? m : (m.url || m.path || '')))
-        .filter(u => u && u.startsWith('http'));
-
-      if (mediaUrls.length === 0) continue;
-
-      const isPersonalDraft = post.status === 'personal_draft';
-      const isRecentFanpagePosted = includeFanpage && post.status === 'posted';
-      if (!isPersonalDraft && !isRecentFanpagePosted) continue;
-
-      const refTimeStr = isPersonalDraft
-        ? (post.scheduledTime || post.createdAt)
-        : (post.postedAt || post.scheduledTime);
-
-      if (refTimeStr) {
-        const refMs = new Date(refTimeStr).getTime();
-        if (!Number.isNaN(refMs)) {
-          if (refMs > now) continue; // Chưa đến giờ hẹn
-          if (now - refMs > maxLookbackMs) continue; // Quá cũ (> 24h)
-        }
-      }
-
-      duePosts.push({
-        id: post.id,
-        machineCode: post.machineCode || '',
-        machineName: post.machineName || '',
-        content: post.content || '',
-        mediaUrls,
-        scheduledTime: post.scheduledTime || null,
-        postedAt: post.postedAt || null,
-        status: post.status
-      });
+    res.set('Cache-Control', 'private, no-cache');
+    res.set('ETag', etag);
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
     }
-
-    // Ưu tiên bài cũ nhất đến giờ trước (FIFO)
-    duePosts.sort((a, b) => new Date(a.scheduledTime || a.postedAt || 0) - new Date(b.scheduledTime || b.postedAt || 0));
 
     res.json({
       success: true,

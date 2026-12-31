@@ -5,6 +5,38 @@ let allPosts = [];
 let parsedTableItems = [];
 let isDashboardInitialized = false;
 
+const POSTS_CACHE_TTL = 45_000;
+const postsCache = {
+  queue: { items: [], loadedAt: 0 },
+  history: { items: [], loadedAt: 0 },
+  detail: new Map()
+};
+
+function mergePostsIntoState(posts) {
+  const merged = new Map((allPosts || []).map(p => [p.id, p]));
+  (posts || []).forEach(p => { if (p && p.id) merged.set(p.id, p); });
+  allPosts = Array.from(merged.values());
+}
+
+function isPostMediaComplete(post) {
+  return Array.isArray(post?.mediaFiles);
+}
+
+async function loadPostDetail(postId, force = false) {
+  const cached = postsCache.detail.get(postId);
+  if (!force && cached && (Date.now() - cached.loadedAt < POSTS_CACHE_TTL)) {
+    return cached.post;
+  }
+  const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`);
+  if (!res.ok) throw new Error('Không thể tải chi tiết bài viết');
+  const payload = await res.json();
+  const post = payload?.item || payload?.data || payload;
+  if (!post || !post.id) throw new Error('Dữ liệu bài viết không hợp lệ');
+  postsCache.detail.set(postId, { post, loadedAt: Date.now() });
+  mergePostsIntoState([post]);
+  return post;
+}
+
 let isSampleDataLoaded = false;
 
 // DATA POST & Circular Engine Global State
@@ -149,9 +181,9 @@ function switchTab(tabName) {
   } else if (tabName === 'datapost') {
     fetchModelTemplates();
   } else if (tabName === 'queue') {
-    loadPosts();
+    loadPosts('queue');
   } else if (tabName === 'settings') {
-    loadPosts();
+    if (typeof populateGroupPostDropdown === 'function') populateGroupPostDropdown();
   }
 }
 
@@ -180,7 +212,9 @@ function switchSettingsSubTab(sub) {
   });
 
   if (activeKey === 'history') {
-    loadPosts();
+    loadPosts('history');
+  } else if (activeKey === 'automation' && typeof populateGroupPostDropdown === 'function') {
+    populateGroupPostDropdown();
   }
 }
 
@@ -229,6 +263,15 @@ async function loadCockpitStatus() {
     // 1. Update metric numbers
     const queueTotalEl = document.getElementById('cockpitQueueTotal');
     if (queueTotalEl) queueTotalEl.innerText = data.queueCount;
+    const headerQueueBadge = document.getElementById('queueCount');
+    if (headerQueueBadge) headerQueueBadge.innerText = data.queueCount;
+    const historyBadge = document.getElementById('historyCount');
+    if (historyBadge && typeof data.historyCount === 'number') historyBadge.innerText = data.historyCount;
+    const mobileBadge = document.getElementById('mobileQueueBadge');
+    if (mobileBadge) {
+      mobileBadge.innerText = data.queueCount;
+      mobileBadge.classList.toggle('hidden', !data.queueCount);
+    }
 
     const templateTotalEl = document.getElementById('cockpitTemplateTotal');
     if (templateTotalEl) templateTotalEl.innerText = data.templateCount;
@@ -372,13 +415,33 @@ async function triggerCircularFill() {
 
 // ======================== INITIALIZE & SETTINGS ========================
 
+let cockpitPollingTimer = null;
+function startCockpitPolling() {
+  if (cockpitPollingTimer) clearInterval(cockpitPollingTimer);
+  const poll = () => {
+    if (document.visibilityState === 'visible') {
+      loadCockpitStatus();
+    }
+  };
+  cockpitPollingTimer = setInterval(poll, 120_000);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && isDashboardInitialized) {
+    startCockpitPolling();
+  } else if (cockpitPollingTimer) {
+    clearInterval(cockpitPollingTimer);
+    cockpitPollingTimer = null;
+  }
+});
+
 async function initDashboard() {
   if (isDashboardInitialized) return;
   isDashboardInitialized = true;
   await loadSettings();
   await loadNextSlot();
-  await loadPosts();
+  await loadPosts('queue');
   await loadCockpitStatus();
+  startCockpitPolling();
   setupDragAndDrop();
   setupDataPostEventListeners();
   fetchModelTemplates(false);
@@ -983,12 +1046,7 @@ async function schedulePost(publishImmediately = false, target = 'both') {
           try { await navigator.clipboard.writeText(content); } catch (e) {}
         }
 
-        // Tự động tải ảnh về máy
-        if (mediaUrls.length > 0) {
-          downloadAllPostMedia(mediaUrls, machineCode);
-        }
-
-        // Mở modal hỗ trợ trực quan
+        // Mở modal hỗ trợ trực quan (không tự động tải toàn bộ ảnh gây tốn băng thông)
         openPersonalPostHelperModal({
           machineCode: machineCode || 'MÁY',
           content,
@@ -1005,7 +1063,7 @@ async function schedulePost(publishImmediately = false, target = 'both') {
       }
       clearRawInput();
       await loadNextSlot();
-      await loadPosts();
+      await loadPosts('queue', true);
       switchTab(publishImmediately ? 'cockpit' : 'queue');
     } else {
       alert('Không thể lưu/đăng: ' + (result.error || 'Lỗi không xác định'));
@@ -1017,35 +1075,41 @@ async function schedulePost(publishImmediately = false, target = 'both') {
 
 // ======================== POSTS LIST (QUEUE & HISTORY) ========================
 
-async function loadPosts() {
+async function loadPosts(kind = 'queue', force = false) {
+  const cache = postsCache[kind];
+  if (!cache) return [];
+
+  if (!force && cache.loadedAt && (Date.now() - cache.loadedAt < POSTS_CACHE_TTL)) {
+    if (kind === 'queue') renderQueueList(cache.items);
+    else renderHistoryList(cache.items);
+    return cache.items;
+  }
+
+  const endpoint = kind === 'history'
+    ? '/api/posts?status=posted,failed&limit=30&paged=1'
+    : '/api/posts?status=queued,processing,pending_media,personal_draft,skipped_no_media&limit=50&paged=1';
+
   try {
-    const res = await fetch('/api/posts');
-    const data = await res.json();
-    allPosts = Array.isArray(data) ? data : [];
+    const res = await fetch(endpoint);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    const items = Array.isArray(payload) ? payload : (Array.isArray(payload?.items) ? payload.items : []);
 
-    const queuedPosts = allPosts.filter(p => p.status === 'queued' || p.status === 'processing' || p.status === 'pending_media' || p.status === 'skipped_no_media');
-    const historyPosts = allPosts.filter(p => p.status === 'posted' || p.status === 'failed');
+    cache.items = items;
+    cache.loadedAt = Date.now();
+    mergePostsIntoState(items);
 
-    document.getElementById('queueCount').innerText = queuedPosts.length;
-    document.getElementById('historyCount').innerText = historyPosts.length;
-
-    // Update mobile bottom dock queue badge
-    const mobileBadge = document.getElementById('mobileQueueBadge');
-    if (mobileBadge) {
-      if (queuedPosts.length > 0) {
-        mobileBadge.innerText = queuedPosts.length;
-        mobileBadge.classList.remove('hidden');
-      } else {
-        mobileBadge.classList.add('hidden');
-      }
+    if (kind === 'queue') {
+      renderQueueList(items);
+    } else {
+      renderHistoryList(items);
+      if (typeof populateGroupPostDropdown === 'function') populateGroupPostDropdown();
     }
-
-    renderQueueList(queuedPosts);
-    renderHistoryList(historyPosts);
-    if (typeof populateGroupPostDropdown === 'function') populateGroupPostDropdown();
+    return items;
   } catch (err) {
-    console.error('Error fetching posts:', err);
+    console.error(`Error fetching ${kind} posts:`, err);
     if (!Array.isArray(allPosts)) allPosts = [];
+    return cache.items;
   }
 }
 
@@ -1081,7 +1145,7 @@ function renderQueueList(posts) {
           ${isFirstVideo
             ? `<video src="${firstMedia.url}" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>
                <span class="absolute inset-0 flex items-center justify-center bg-[#0F172A]/45 text-white text-[11px] font-semibold">VIDEO</span>`
-            : `<img src="${firstMedia.url}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">`
+            : `<img src="${firstMedia.url}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">`
           }
           ${mCount > 1 ? `<span class="absolute bottom-1 right-1 bg-[#0F172A]/85 text-white text-[10px] px-1.5 rounded font-mono-num">+${mCount}</span>` : ''}
         </div>
@@ -1191,7 +1255,7 @@ function renderHistoryList(posts) {
     } else {
       historyThumbHtml = `
         <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] flex items-center justify-center shrink-0">
-          <img src="${firstMedia.url}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">
+          <img src="${firstMedia.url}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">
           ${mCount > 1 ? `<span class="absolute bottom-1 right-1 bg-[#0F172A]/85 text-white text-[10px] px-1.5 rounded font-mono-num">+${mCount}</span>` : ''}
         </div>
       `;
@@ -1284,7 +1348,10 @@ async function publishPostNow(id, target = 'fanpage') {
     }
 
     // 2. If target is 'both' or 'personal', trigger Personal Profile automation
-    const post = allPosts.find(p => p.id === id);
+    let post = allPosts.find(p => p.id === id);
+    if (!post || !isPostMediaComplete(post)) {
+      post = await loadPostDetail(id);
+    }
     if (post) {
       const postText = post.content || '';
       const postMedia = post.mediaUrls || (post.mediaFiles ? post.mediaFiles.map(m => typeof m === 'string' ? m : (m.url || m.path || '')) : []);
@@ -1307,19 +1374,14 @@ async function publishPostNow(id, target = 'fanpage') {
         } catch (e) {}
       }
 
-      // C. Tự động tải toàn bộ ảnh của máy về máy tính
-      if (postMedia.length > 0) {
-        downloadAllPostMedia(postMedia, post.machineCode);
-      }
-
-      // D. Hiển thị Modal hỗ trợ trực quan kèm nút mở Facebook
+      // C. Hiển thị Modal hỗ trợ trực quan kèm nút mở Facebook (người dùng tự bấm tải ảnh khi cần)
       openPersonalPostHelperModal(post, pageLink);
 
-      // E. Mở tab Facebook
+      // D. Mở tab Facebook
       window.open('https://www.facebook.com/', '_blank');
     }
 
-    await loadPosts();
+    await loadPosts('queue', true);
   } catch (err) {
     alert('Lỗi đăng bài: ' + err.message);
   }
@@ -3107,6 +3169,9 @@ function onToggleAppShareAllGroups() {
 function populateGroupPostDropdown() {
   const sel = document.getElementById('appGroupPostSelect');
   if (!sel) return;
+  if (postsCache.history.loadedAt === 0) {
+    loadPosts('history').catch(() => {});
+  }
   const currentVal = sel.value;
   const candidates = (allPosts || []).filter(p => p && p.content && (p.mediaFiles?.length > 0 || p.mediaUrls?.length > 0)).slice(0, 25);
 
@@ -3793,7 +3858,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ======================== AUTO-DOWNLOAD CHROME EXTENSION ========================
-const EXTENSION_DOWNLOAD_VERSION = '1.7.4';
+const EXTENSION_DOWNLOAD_VERSION = '1.7.5';
 const EXTENSION_DOWNLOAD_URL = `/downloads/zalo-autopost-extension.zip?v=${EXTENSION_DOWNLOAD_VERSION}`;
 
 function downloadExtensionPackage(triggerBtn, showGuide = true) {

@@ -1,11 +1,27 @@
-const CACHE_NAME = 'vg-laptop-app-v25';
+const CACHE_NAME = 'vg-laptop-app-v26';
+const MEDIA_CACHE = 'vg-public-media-v1';
+const MEDIA_CACHE_LIMIT = 150;
 const STATIC_ASSETS = [
   '/',
   '/css/style.css?v=20261125_v23_clean_daylight',
-  '/js/app.js?v=20261227_v25_ext_download',
+  '/js/app.js?v=20261231_v26_egress_opt',
   '/manifest.json',
   '/icons/icon.svg'
 ];
+
+function isPublicSupabaseImage(request, url) {
+  return request.method === 'GET' &&
+    url.hostname.endsWith('.supabase.co') &&
+    url.pathname.startsWith('/storage/v1/object/public/');
+}
+
+async function trimMediaCache(cache) {
+  const keys = await cache.keys();
+  const excess = keys.length - MEDIA_CACHE_LIMIT;
+  if (excess > 0) {
+    await Promise.all(keys.slice(0, excess).map(key => cache.delete(key)));
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -35,6 +51,25 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+
+  // 0. Public Supabase images: Cache First (max 150 entries, never cache videos)
+  if (isPublicSupabaseImage(event.request, url)) {
+    event.respondWith(
+      caches.open(MEDIA_CACHE).then(async (cache) => {
+        const cached = await cache.match(event.request);
+        if (cached) return cached;
+
+        const response = await fetch(event.request);
+        const contentType = response.headers.get('content-type') || '';
+        if (response.status === 200 && contentType.startsWith('image/')) {
+          await cache.put(event.request, response.clone());
+          await trimMediaCache(cache);
+        }
+        return response;
+      })
+    );
+    return;
+  }
 
   // 1. API & Extension downloads: Always Network Only
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/downloads/')) {

@@ -58,7 +58,11 @@
 
       // Case 2: HTTP/HTTPS or Blob URL
       if (url.startsWith('http') || url.startsWith('blob:')) {
-        const resp = await fetch(url);
+        const resp = await fetch(url, { cache: 'force-cache' });
+        if (resp.status === 402) {
+          console.warn('[VG FB Robot] Supabase Storage vượt hạn mức Egress (HTTP 402):', url);
+          return null;
+        }
         if (!resp.ok && !url.startsWith('blob:')) {
           console.warn('[VG FB Robot] Không tải được ảnh từ URL:', url, resp.status);
           return null;

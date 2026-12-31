@@ -10,6 +10,7 @@
 const DEFAULT_BACKEND_URL = 'https://auto-post-fanpage-coral.vercel.app';
 const DEFAULT_FANPAGE_URL = 'https://www.facebook.com/profile.php?id=61590327190720';
 const ALARM_PERSONAL = 'vgAutoPersonalCheck';
+const ALARM_PERSONAL_DUE = 'vgAutoPersonalDue';
 const ALARM_GROUP = 'vgGroupShareTick';
 const ALARM_GROUP_IMMEDIATE = 'vgGroupShareImmediate';
 const ALARM_GROUP_WATCHDOG = 'vgGroupWatchdog';
@@ -51,10 +52,34 @@ function ensureFanpageLink(rawContent) {
 function ensureAlarmsConfigured() {
   if (!chrome.alarms) return;
   chrome.alarms.get(ALARM_PERSONAL, (a) => {
-    if (!a) chrome.alarms.create(ALARM_PERSONAL, { periodInMinutes: 1 });
+    if (!a) chrome.alarms.create(ALARM_PERSONAL, { periodInMinutes: 5 });
   });
-  chrome.alarms.get(ALARM_GROUP, (a) => {
-    if (!a) chrome.alarms.create(ALARM_GROUP, { periodInMinutes: 1 });
+  chrome.storage.sync.get(['backendUrl'], async (config) => {
+    const backendUrl = (config?.backendUrl || DEFAULT_BACKEND_URL).replace(/\/$/, '');
+    try {
+      const resp = await fetch(`${backendUrl}/api/posts?status=personal_draft,queued&limit=10&paged=1`);
+      if (!resp.ok) return;
+      const raw = await resp.json().catch(() => []);
+      const posts = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
+      const now = Date.now();
+      const upcoming = posts
+        .map(post => ({
+          post,
+          dueAt: Date.parse(post.scheduledTime || post.scheduleTime || '')
+        }))
+        .filter(({ dueAt }) => Number.isFinite(dueAt) && dueAt > now && dueAt - now < 5 * 60 * 1000)
+        .sort((a, b) => a.dueAt - b.dueAt)[0];
+
+      if (!upcoming) return;
+      chrome.alarms.get(ALARM_PERSONAL_DUE, (existing) => {
+        if (existing) return;
+        chrome.alarms.create(ALARM_PERSONAL_DUE, {
+          when: Math.max(now + 1000, upcoming.dueAt)
+        });
+      });
+    } catch (err) {
+      console.warn('[VG Auto-Personal] Không thể lập lịch alarm sắp đến hạn:', err.message);
+    }
   });
 }
 
@@ -205,17 +230,82 @@ async function appendGroupLog(entry) {
   await storageSet('local', { vg_group_share_logs: logs.slice(0, 60) });
 }
 
-function scheduleNextGroupCheck(delayMs) {
+async function scheduleNextGroupCheck(delayMs) {
   const safeMs = Math.max(0, Number(delayMs) || 0);
-  if (safeMs <= 25000) {
-    setTimeout(() => {
-      processNextGroupShare(true);
-    }, Math.max(200, safeMs));
+  if (!chrome.alarms) return;
+
+  const clearAlarm = (name) => new Promise((resolve) => {
+    chrome.alarms.clear(name, () => resolve());
+  });
+
+  const state = await storageGet('local', ['vg_group_share_queue']);
+  const queue = Array.isArray(state.vg_group_share_queue) ? state.vg_group_share_queue : [];
+
+  await clearAlarm(ALARM_GROUP);
+  await clearAlarm(ALARM_GROUP_IMMEDIATE);
+
+  if (queue.length === 0) return;
+
+  chrome.alarms.create(ALARM_GROUP, {
+    delayInMinutes: Math.max(0.5, safeMs / 60000)
+  });
+}
+
+async function handleGroupWatchdog() {
+  const state = await storageGet('local', ['vg_active_group_job', 'vg_group_share_queue']);
+  const activeJob = state.vg_active_group_job;
+  if (!activeJob) {
+    if (chrome.alarms) chrome.alarms.clear(ALARM_GROUP_WATCHDOG);
+    return { skipped: true, reason: 'no_active_group_job' };
   }
-  if (chrome.alarms) {
-    const delayMins = Math.max(0.5, safeMs / 60000);
-    chrome.alarms.create(ALARM_GROUP_IMMEDIATE, { delayInMinutes: delayMins });
+
+  const elapsedMs = Date.now() - (Number(activeJob.startedAt) || Date.now());
+  if (elapsedMs <= 5 * 60 * 1000) {
+    return { skipped: true, reason: 'watchdog_not_expired' };
   }
+
+  if (chrome.alarms) chrome.alarms.clear(ALARM_GROUP_WATCHDOG);
+
+  const queue = Array.isArray(state.vg_group_share_queue) ? [...state.vg_group_share_queue] : [];
+  const retryCount = Number(activeJob.retryCount) || 0;
+
+  if (activeJob.tabId) {
+    markTabClosingByBot(activeJob.tabId);
+    await closeTabAndConfirm(activeJob.tabId);
+  }
+
+  await appendGroupLog({
+    postId: activeJob.postId,
+    machineCode: activeJob.machineCode,
+    groupUrl: activeJob.groupUrl,
+    content: activeJob.content,
+    mediaUrls: activeJob.mediaUrls,
+    status: 'failed_timeout',
+    success: false,
+    reason: 'Job đăng nhóm quá 5 phút không hoàn tất; watchdog đã giải phóng khóa.'
+  });
+
+  if (retryCount < MAX_AUTO_RETRIES_PER_GROUP) {
+    queue.unshift({
+      id: `grp_watchdog_retry_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      postId: activeJob.postId,
+      machineCode: activeJob.machineCode,
+      content: activeJob.content,
+      mediaUrls: activeJob.mediaUrls || [],
+      groupUrl: activeJob.groupUrl,
+      retryCount: retryCount + 1
+    });
+  }
+
+  await storageSet('local', {
+    vg_active_group_job: null,
+    vg_group_share_queue: queue
+  });
+
+  if (queue.length > 0) {
+    await scheduleNextGroupCheck(15000);
+  }
+  return { recovered: true, requeued: retryCount < MAX_AUTO_RETRIES_PER_GROUP };
 }
 
 async function dispatchToFacebookTab(rawPayload, callback) {
@@ -483,7 +573,7 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
     return { skipped: true, reason: 'disabled' };
   }
 
-  const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at']);
+  const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', 'vg_due_personal_etag']);
   const dispatchedMap = localState.vg_dispatched_personal_ids || {};
   const lastAutoAt = localState.vg_last_auto_personal_at || 0;
   const now = Date.now();
@@ -494,8 +584,30 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
 
   try {
     const url = `${config.backendUrl}/api/extension/due-personal-posts?includeFanpage=${config.autoPersonalIncludeFanpage ? '1' : '0'}`;
-    const res = await fetch(url);
+    const headers = {};
+    if (!forceManual && localState.vg_due_personal_etag) {
+      headers['If-None-Match'] = localState.vg_due_personal_etag;
+    }
+    const res = await fetch(url, { headers });
+    if (res.status === 304) {
+      return { checked: true, notModified: true };
+    }
+    if (res.status === 402) {
+      await storageSet('local', {
+        vg_personal_quota_warning: {
+          status: 402,
+          detectedAt: new Date().toISOString(),
+          message: 'Backend/Supabase đã vượt hạn mức Egress (HTTP 402).'
+        },
+        vg_last_alarm_check: new Date().toISOString()
+      });
+      return { checked: false, quotaExceeded: true, status: 402 };
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const etag = res.headers.get('ETag');
+    if (etag) {
+      await storageSet('local', { vg_due_personal_etag: etag });
+    }
     const data = await res.json();
 
     const dueList = (data.posts || []).filter(p => !dispatchedMap[p.id]);
@@ -518,7 +630,8 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
 
     await storageSet('local', {
       vg_dispatched_personal_ids: dispatchedMap,
-      vg_last_auto_personal_at: now
+      vg_last_auto_personal_at: now,
+      vg_personal_quota_warning: null
     });
 
     console.log(`[VG Auto-Personal] 🤖 Đang tự động kích hoạt đăng bài #${nextPost.machineCode} (${nextPost.id}) lên Trang Cá Nhân...`);
@@ -652,10 +765,13 @@ runOneTimeV160Migration();
 
 if (chrome.alarms) {
   chrome.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM_PERSONAL) {
+    if (alarm.name === ALARM_PERSONAL || alarm.name === ALARM_PERSONAL_DUE) {
       checkAndRunDuePersonalPosts(false);
     }
-    if (alarm.name === ALARM_GROUP || alarm.name === ALARM_GROUP_IMMEDIATE || alarm.name === ALARM_GROUP_WATCHDOG) {
+    if (alarm.name === ALARM_GROUP_WATCHDOG) {
+      handleGroupWatchdog();
+    }
+    if (alarm.name === ALARM_GROUP || alarm.name === ALARM_GROUP_IMMEDIATE) {
       processNextGroupShare(false);
     }
   });
@@ -990,16 +1106,29 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       if (!postPayload) {
         const config = await getExtensionConfig();
         try {
-          const res = await fetch(`${config.backendUrl}/api/posts`);
-          const data = await res.json();
-          const candidate = (Array.isArray(data) ? data : (data.posts || [])).find(p => p && p.content && p.mediaFiles && p.mediaFiles.length > 0);
-          if (candidate) {
+          const listRes = await fetch(`${config.backendUrl}/api/posts?status=posted&limit=10&paged=1`);
+          if (!listRes.ok) throw new Error(`HTTP ${listRes.status}`);
+          const raw = await listRes.json();
+          const posts = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
+          const candidates = posts.filter(p => p && p.id).slice(0, 3);
+
+          for (const candidate of candidates) {
+            if (Number(candidate.mediaCount) === 0) continue;
+            const detailRes = await fetch(`${config.backendUrl}/api/posts/${encodeURIComponent(candidate.id)}`);
+            if (!detailRes.ok) continue;
+            const detailRaw = await detailRes.json();
+            const detail = detailRaw.post || detailRaw.item || detailRaw;
+            const mediaFiles = Array.isArray(detail.mediaFiles) ? detail.mediaFiles : [];
+            const mediaUrls = mediaFiles.map(m => typeof m === 'string' ? m : (m.url || m.path || '')).filter(u => u.startsWith('http'));
+            if (mediaUrls.length === 0) continue;
+
             postPayload = {
-              postId: candidate.id,
-              machineCode: candidate.machineCode || 'MÁY',
-              content: ensureFanpageLink(candidate.content),
-              mediaUrls: candidate.mediaFiles.map(m => typeof m === 'string' ? m : (m.url || m.path || '')).filter(u => u.startsWith('http'))
+              postId: detail.id || candidate.id,
+              machineCode: detail.machineCode || candidate.machineCode || 'MÁY',
+              content: ensureFanpageLink(detail.content || candidate.content || ''),
+              mediaUrls
             };
+            break;
           }
         } catch (e) {}
       }
