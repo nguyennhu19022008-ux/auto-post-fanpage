@@ -95,12 +95,14 @@ async function fetchPostByIdFromDb(id) {
         .maybeSingle();
 
       if (!error) {
-        return data ? mapPostRow(data) : null;
+        if (data) return mapPostRow(data);
+        // Nếu Supabase không lỗi mà không thấy row, vẫn kiểm tra local fallback nếu local đang giữ dữ liệu
+      } else {
+        console.warn('[Supabase fetchPostById Notice]', error.message);
       }
     } catch (e) {
       console.warn('[Supabase fetchPostById Exception]', e.message);
     }
-    return null;
   }
 
   const post = readLocalPosts().find(p => String(p.id) === String(id));
