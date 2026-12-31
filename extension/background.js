@@ -232,6 +232,7 @@ async function handleGroupWatchdog() {
     return { skipped: true, reason: 'no_active_group_job' };
   }
 
+  const targetJobId = activeJob.id || `${activeJob.postId}_${activeJob.groupUrl}`;
   const elapsedMs = Date.now() - (Number(activeJob.startedAt) || Date.now());
   if (elapsedMs <= 5 * 60 * 1000) {
     return { skipped: true, reason: 'watchdog_not_expired' };
@@ -239,7 +240,6 @@ async function handleGroupWatchdog() {
 
   if (chrome.alarms) chrome.alarms.clear(ALARM_GROUP_WATCHDOG);
 
-  const queue = Array.isArray(state.vg_group_share_queue) ? [...state.vg_group_share_queue] : [];
   const retryCount = Number(activeJob.retryCount) || 0;
 
   if (activeJob.tabId) {
@@ -247,26 +247,36 @@ async function handleGroupWatchdog() {
     await closeTabAndConfirm(activeJob.tabId);
   }
 
+  const currentState = await storageGet('local', ['vg_active_group_job', 'vg_group_share_queue']);
+  const currentJob = currentState.vg_active_group_job;
+  const currentJobId = currentJob && (currentJob.id || `${currentJob.postId}_${currentJob.groupUrl}`);
+  if (!currentJob || currentJobId !== targetJobId || currentJob.startedAt !== activeJob.startedAt || currentJob.groupUrl !== activeJob.groupUrl) {
+    return { skipped: true, reason: 'group_job_changed' };
+  }
+
+  const queue = Array.isArray(currentState.vg_group_share_queue) ? [...currentState.vg_group_share_queue] : [];
+  const finalRetryCount = Number(currentJob.retryCount) || 0;
+
   await appendGroupLog({
-    postId: activeJob.postId,
-    machineCode: activeJob.machineCode,
-    groupUrl: activeJob.groupUrl,
-    content: activeJob.content,
-    mediaUrls: activeJob.mediaUrls,
+    postId: currentJob.postId,
+    machineCode: currentJob.machineCode,
+    groupUrl: currentJob.groupUrl,
+    content: currentJob.content,
+    mediaUrls: currentJob.mediaUrls,
     status: 'failed_timeout',
     success: false,
     reason: 'Job đăng nhóm quá 5 phút không hoàn tất; watchdog đã giải phóng khóa.'
   });
 
-  if (retryCount < MAX_AUTO_RETRIES_PER_GROUP) {
+  if (finalRetryCount < MAX_AUTO_RETRIES_PER_GROUP) {
     queue.unshift({
       id: `grp_watchdog_retry_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      postId: activeJob.postId,
-      machineCode: activeJob.machineCode,
-      content: activeJob.content,
-      mediaUrls: activeJob.mediaUrls || [],
-      groupUrl: activeJob.groupUrl,
-      retryCount: retryCount + 1
+      postId: currentJob.postId,
+      machineCode: currentJob.machineCode,
+      content: currentJob.content,
+      mediaUrls: currentJob.mediaUrls || [],
+      groupUrl: currentJob.groupUrl,
+      retryCount: finalRetryCount + 1
     });
   }
 
@@ -541,23 +551,32 @@ async function processNextGroupShare(forceImmediate = false) {
 }
 
 async function checkAndRunDuePersonalPosts(forceManual = false) {
-  const config = await getExtensionConfig();
-  if (!config.autoPersonalEnabled && !forceManual) {
-    return { skipped: true, reason: 'disabled' };
+  const lockOwner = `personal_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  const lockState = await storageGet('local', ['vg_personal_check_lock']);
+  const existingLock = lockState.vg_personal_check_lock;
+  if (existingLock && existingLock.startedAt && Date.now() - Number(existingLock.startedAt) < 45 * 1000) {
+    return { skipped: true, reason: 'personal_check_locked' };
   }
 
-  const includeKey = config.autoPersonalIncludeFanpage ? '1' : '0';
-  const etagStorageKey = `vg_due_personal_etag_${includeKey}`;
-  const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', etagStorageKey]);
-  const dispatchedMap = localState.vg_dispatched_personal_ids || {};
-  const lastAutoAt = localState.vg_last_auto_personal_at || 0;
-  const now = Date.now();
-
-  if (!forceManual && now - lastAutoAt < MIN_AUTO_POST_GAP_MS) {
-    return { skipped: true, reason: 'cooldown_gap' };
-  }
+  await storageSet('local', { vg_personal_check_lock: { owner: lockOwner, startedAt: Date.now() } });
 
   try {
+    const config = await getExtensionConfig();
+    if (!config.autoPersonalEnabled && !forceManual) {
+      return { skipped: true, reason: 'disabled' };
+    }
+
+    const includeKey = config.autoPersonalIncludeFanpage ? '1' : '0';
+    const etagStorageKey = `vg_due_personal_etag_${includeKey}`;
+    const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', etagStorageKey]);
+    const dispatchedMap = localState.vg_dispatched_personal_ids || {};
+    const lastAutoAt = localState.vg_last_auto_personal_at || 0;
+    const now = Date.now();
+
+    if (!forceManual && now - lastAutoAt < MIN_AUTO_POST_GAP_MS) {
+      return { skipped: true, reason: 'cooldown_gap' };
+    }
+
     const url = `${config.backendUrl}/api/extension/due-personal-posts?includeFanpage=${includeKey}`;
     const headers = {};
     if (!forceManual && localState[etagStorageKey]) {
@@ -626,6 +645,11 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
   } catch (err) {
     console.warn('[VG Auto-Personal] Lỗi kiểm tra lịch:', err.message);
     return { error: err.message };
+  } finally {
+    const currentLockState = await storageGet('local', ['vg_personal_check_lock']);
+    if (currentLockState.vg_personal_check_lock?.owner === lockOwner) {
+      await storageRemove('local', ['vg_personal_check_lock']);
+    }
   }
 }
 

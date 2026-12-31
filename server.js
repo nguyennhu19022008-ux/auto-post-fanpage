@@ -22,6 +22,7 @@ const {
   deleteFromSupabaseStorage,
   upsertPostToDb,
   deletePostFromDb,
+  fetchPostByIdFromDb,
   fetchDuePersonalPostsFromDb,
   fetchCockpitSummaryFromDb,
   queryPostsFromDb
@@ -409,8 +410,7 @@ app.get('/api/posts/summary', async (req, res) => {
 // Get single post details
 app.get('/api/posts/:id', async (req, res) => {
   try {
-    const posts = await getPosts();
-    const post = posts.find(p => p.id === req.params.id);
+    const post = await fetchPostByIdFromDb(req.params.id);
     if (!post) return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
     res.json(post);
   } catch (error) {

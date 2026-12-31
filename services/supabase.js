@@ -83,6 +83,31 @@ function readLocalPosts() {
 }
 
 /**
+ * Fetch a single post by ID from Supabase or local fallback storage.
+ */
+async function fetchPostByIdFromDb(id) {
+  if (supabase && !isTestMode()) {
+    try {
+      const { data, error } = await supabase
+        .from('posts')
+        .select(POST_DB_FIELDS.join(','))
+        .eq('id', id)
+        .maybeSingle();
+
+      if (!error) {
+        return data ? mapPostRow(data) : null;
+      }
+    } catch (e) {
+      console.warn('[Supabase fetchPostById Exception]', e.message);
+    }
+    return null;
+  }
+
+  const post = readLocalPosts().find(p => String(p.id) === String(id));
+  return post ? mapPostRow(post) : null;
+}
+
+/**
  * Upload a file Buffer directly to Supabase Storage
  */
 async function uploadToSupabaseStorage(fileBuffer, originalFilename, mimetype) {
@@ -341,17 +366,28 @@ async function queryPostsFromDb({ status, limit = 50, cursor, fields, paged = fa
   const selectFields = fields === 'schedule'
     ? 'id,scheduled_time,status'
     : (fields === 'summary'
-      ? 'id,machine_code,machine_name,price,scheduled_time,status,media_files,posted_at,created_at'
+      ? 'id,machine_code,machine_name,price,scheduled_time,status,media_files,posted_at,created_at,content,fb_post_url,error_message,last_message'
       : POST_DB_FIELDS.join(','));
 
   const mapResult = (row) => {
     const post = mapPostRow(row);
     if (fields === 'summary') {
       const mFiles = Array.isArray(post.mediaFiles) ? post.mediaFiles : [];
+      post.contentPreview = String(post.content || '').slice(0, 180);
+      const firstItem = mFiles[0];
+      const firstItemUrl = firstItem ? (typeof firstItem === 'string' ? firstItem : (firstItem.url || firstItem.path || null)) : null;
+      const firstItemIsVideo = Boolean(
+        firstItem && (
+          (firstItem.mimetype && String(firstItem.mimetype).toLowerCase().startsWith('video/')) ||
+          (firstItemUrl && /\.(mp4|mov|webm|mkv|avi|3gp)$/i.test(firstItemUrl))
+        )
+      );
       const firstImg = mFiles.find(m => {
         const u = typeof m === 'string' ? m : (m && (m.url || m.path) ? (m.url || m.path) : '');
-        return u && !/\.(mp4|mov|webm|mkv|avi)$/i.test(u);
+        return u && !/\.(mp4|mov|webm|mkv|avi|3gp)$/i.test(u);
       });
+      post.firstMediaUrl = firstItemUrl;
+      post.firstMediaIsVideo = firstItemIsVideo;
       post.thumbnailUrl = firstImg ? (typeof firstImg === 'string' ? firstImg : (firstImg.url || firstImg.path || null)) : null;
       post.mediaCount = mFiles.length;
       delete post.content;
@@ -581,6 +617,7 @@ module.exports = {
   uploadToSupabaseStorage,
   deleteFromSupabaseStorage,
   fetchAllPostsFromDb,
+  fetchPostByIdFromDb,
   fetchDuePersonalPostsFromDb,
   fetchCockpitSummaryFromDb,
   fetchDueQueuedPostsFromDb,

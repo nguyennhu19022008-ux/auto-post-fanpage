@@ -19,7 +19,7 @@ function mergePostsIntoState(posts) {
 }
 
 function isPostMediaComplete(post) {
-  return Array.isArray(post?.mediaFiles);
+  return Boolean(post && typeof post.content === 'string' && Array.isArray(post.mediaFiles));
 }
 
 async function loadPostDetail(postId, force = false) {
@@ -41,6 +41,8 @@ let isSampleDataLoaded = false;
 
 // DATA POST & Circular Engine Global State
 let modelTemplatesList = [];
+let modelTemplatesLoadedAt = 0;
+const MODEL_TEMPLATES_CACHE_TTL = 300_000;
 let dataPostFilters = { brand: 'all', price_range: 'all', status: 'all', search: '', sort: 'newest' };
 let activeMediaTemplateId = null;
 let currentSmartMatchTemplate = null;
@@ -444,7 +446,6 @@ async function initDashboard() {
   startCockpitPolling();
   setupDragAndDrop();
   setupDataPostEventListeners();
-  fetchModelTemplates(false);
   initExtensionControlPanel();
 }
 
@@ -809,19 +810,35 @@ function fallbackCopyText(text, successMessage) {
   document.body.removeChild(textArea);
 }
 
-function copyPostText(postId) {
-  const post = allPosts.find(p => p.id === postId);
-  if (!post || !post.content) return;
-  copyTextToClipboard(post.content, `Đã sao chép nội dung Mã #${post.machineCode || 'N/A'}`);
+async function ensureFullPost(postId) {
+  let post = (allPosts || []).find(p => p && p.id === postId);
+  if (isPostMediaComplete(post)) return post;
+  try {
+    return await loadPostDetail(postId);
+  } catch (e) {
+    return post || null;
+  }
 }
 
-function togglePostAccordion(postId) {
+async function copyPostText(postId) {
+  const post = await ensureFullPost(postId);
+  const txt = post?.content || post?.contentPreview;
+  if (!txt) return;
+  copyTextToClipboard(txt, `Đã sao chép nội dung Mã #${post.machineCode || 'N/A'}`);
+}
+
+async function togglePostAccordion(postId) {
   const el = document.getElementById(`accordion-${postId}`);
   const btn = document.getElementById(`chevron-${postId}`);
   if (!el) return;
   if (el.classList.contains('hidden')) {
     el.classList.remove('hidden');
     if (btn) btn.innerHTML = 'Thu gọn nội dung';
+    const post = await ensureFullPost(postId);
+    if (post && typeof post.content === 'string') {
+      const pre = el.querySelector('pre');
+      if (pre) pre.textContent = post.content;
+    }
   } else {
     el.classList.add('hidden');
     if (btn) btn.innerHTML = 'Xem nhanh nội dung';
@@ -1086,8 +1103,8 @@ async function loadPosts(kind = 'queue', force = false) {
   }
 
   const endpoint = kind === 'history'
-    ? '/api/posts?status=posted,failed&limit=30&paged=1'
-    : '/api/posts?status=queued,processing,pending_media,personal_draft,skipped_no_media&limit=50&paged=1';
+    ? '/api/posts?status=posted,failed&limit=30&paged=1&fields=summary'
+    : '/api/posts?status=queued,processing,pending_media,personal_draft,skipped_no_media&limit=50&paged=1&fields=summary';
 
   try {
     const res = await fetch(endpoint);
@@ -1129,30 +1146,32 @@ function renderQueueList(posts) {
     const scheduledDate = new Date(post.scheduledTime).toLocaleString('vi-VN', {
       hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric'
     });
-    const mFiles = post.mediaFiles || [];
-    const mCount = mFiles.length;
+    const mFiles = Array.isArray(post.mediaFiles) ? post.mediaFiles : [];
+    const mCount = post.mediaCount ?? mFiles.length;
     const vCount = mFiles.filter(isVideoFile).length;
     const pCount = mCount - vCount;
+    const firstMedia = mFiles[0];
+    const thumbnailUrl = post.thumbnailUrl || firstMedia?.url;
+    const firstMediaUrl = post.firstMediaUrl || firstMedia?.url || thumbnailUrl || '';
 
     let mediaThumbHtml = '';
     if (mCount === 0) {
       mediaThumbHtml = `<div class="w-16 h-16 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-[11px] text-[#475569] font-medium text-center p-1 shrink-0">Thiếu ảnh</div>`;
     } else {
-      const firstMedia = mFiles[0];
-      const isFirstVideo = isVideoFile(firstMedia);
+      const isFirstVideo = post.firstMediaIsVideo ?? (firstMedia ? isVideoFile(firstMedia) : false);
       mediaThumbHtml = `
         <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#0F172A] flex items-center justify-center shrink-0">
           ${isFirstVideo
-            ? `<video src="${firstMedia.url}" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>
+            ? `<video src="${firstMediaUrl}" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>
                <span class="absolute inset-0 flex items-center justify-center bg-[#0F172A]/45 text-white text-[11px] font-semibold">VIDEO</span>`
-            : `<img src="${firstMedia.url}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">`
+            : `<img src="${thumbnailUrl || firstMediaUrl}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">`
           }
           ${mCount > 1 ? `<span class="absolute bottom-1 right-1 bg-[#0F172A]/85 text-white text-[10px] px-1.5 rounded font-mono-num">+${mCount}</span>` : ''}
         </div>
       `;
     }
 
-    const firstLine = (post.content || '').split('\n')[0] || post.machineName || 'Laptop';
+    const firstLine = (post.contentPreview ?? post.content ?? '').split('\n')[0] || post.machineName || 'Laptop';
     let statusBadge = '';
     if (post.status === 'pending_media') {
       statusBadge = `<span class="vg-pill vg-pill-warning">Chờ nạp ảnh</span>`;
@@ -1214,7 +1233,7 @@ function renderQueueList(posts) {
             </button>
           </div>
           <div id="accordion-${post.id}" class="hidden mt-2.5 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] leading-relaxed select-text">
-            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#0F172A] leading-relaxed">${escapeHtml(post.content || 'Chưa có nội dung.')}</pre>
+            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#0F172A] leading-relaxed">${escapeHtml(post.contentPreview ?? post.content ?? 'Chưa có nội dung.')}</pre>
           </div>
         </div>
       </div>
@@ -1236,18 +1255,20 @@ function renderHistoryList(posts) {
   container.innerHTML = posts.map(post => {
     const isSuccess = post.status === 'posted';
     const postDate = new Date(post.postedAt || post.failedAt || post.createdAt).toLocaleString('vi-VN');
-    const mFiles = post.mediaFiles || [];
-    const mCount = mFiles.length;
+    const mFiles = Array.isArray(post.mediaFiles) ? post.mediaFiles : [];
+    const mCount = post.mediaCount ?? mFiles.length;
     const firstMedia = mFiles[0];
-    const isFirstVideo = firstMedia ? isVideoFile(firstMedia) : false;
+    const thumbnailUrl = post.thumbnailUrl || firstMedia?.url;
+    const firstMediaUrl = post.firstMediaUrl || firstMedia?.url || thumbnailUrl || '';
+    const isFirstVideo = post.firstMediaIsVideo ?? (firstMedia ? isVideoFile(firstMedia) : false);
 
     let historyThumbHtml = '';
-    if (!firstMedia) {
+    if (!firstMediaUrl && !isFirstVideo) {
       historyThumbHtml = `<div class="w-16 h-16 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center text-xs text-[#475569] font-medium shrink-0">Không ảnh</div>`;
     } else if (isFirstVideo) {
       historyThumbHtml = `
         <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#0F172A] flex items-center justify-center shrink-0">
-          <video src="${firstMedia.url}" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>
+          <video src="${firstMediaUrl}" class="w-full h-full object-cover" preload="metadata" muted playsinline></video>
           <span class="absolute inset-0 flex items-center justify-center bg-[#0F172A]/45 text-white text-[11px] font-semibold">VIDEO</span>
           ${mCount > 1 ? `<span class="absolute bottom-1 right-1 bg-[#0F172A]/85 text-white text-[10px] px-1.5 rounded font-mono-num">+${mCount}</span>` : ''}
         </div>
@@ -1255,7 +1276,7 @@ function renderHistoryList(posts) {
     } else {
       historyThumbHtml = `
         <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-[#E2E8F0] bg-[#F1F5F9] flex items-center justify-center shrink-0">
-          <img src="${firstMedia.url}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">
+          <img src="${thumbnailUrl}" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\\'w-16 h-16 rounded-lg bg-[#F1F5F9] flex items-center justify-center text-[11px] font-mono-num font-semibold text-[#475569]\\\'>#${escapeHtml(post.machineCode)}</div>';" class="w-full h-full object-cover">
           ${mCount > 1 ? `<span class="absolute bottom-1 right-1 bg-[#0F172A]/85 text-white text-[10px] px-1.5 rounded font-mono-num">+${mCount}</span>` : ''}
         </div>
       `;
@@ -1311,7 +1332,7 @@ function renderHistoryList(posts) {
             </button>
           </div>
           <div id="accordion-${post.id}" class="hidden mt-2.5 p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm text-[#0F172A] leading-relaxed select-text">
-            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#0F172A] leading-relaxed">${escapeHtml(post.content || 'Chưa có nội dung.')}</pre>
+            <pre class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-[#0F172A] leading-relaxed">${escapeHtml(post.contentPreview ?? post.content ?? 'Chưa có nội dung.')}</pre>
           </div>
         </div>
       </div>
@@ -2256,8 +2277,16 @@ async function fetchModelTemplates(showLoading = true) {
     }
 
     const url = `/api/data-post/templates${params.toString() ? '?' + params.toString() : ''}`;
+    if (!params.toString() && modelTemplatesLoadedAt && (Date.now() - modelTemplatesLoadedAt < MODEL_TEMPLATES_CACHE_TTL) && modelTemplatesList.length > 0) {
+      if (loadingState) loadingState.classList.add('hidden');
+      renderModelTemplates(modelTemplatesList);
+      return modelTemplatesList;
+    }
     const res = await fetch(url);
     const json = await res.json();
+    if (!params.toString() && json && json.success) {
+      modelTemplatesLoadedAt = Date.now();
+    }
 
     if (json.success && (json.data || json.templates)) {
       modelTemplatesList = json.data || json.templates;
@@ -3173,13 +3202,13 @@ function populateGroupPostDropdown() {
     loadPosts('history').catch(() => {});
   }
   const currentVal = sel.value;
-  const candidates = (allPosts || []).filter(p => p && p.content && (p.mediaFiles?.length > 0 || p.mediaUrls?.length > 0)).slice(0, 25);
+  const candidates = (allPosts || []).filter(p => p && (p.contentPreview || p.content) && ((p.mediaCount || 0) > 0 || p.mediaFiles?.length > 0 || p.mediaUrls?.length > 0)).slice(0, 25);
 
   let opts = '<option value="">Tự lấy bài vừa đăng Cá Nhân / Mới nhất</option>';
   candidates.forEach(p => {
     const code = p.machineCode || p.code || 'MÁY';
-    const name = (p.machineName || p.content.split('\n')[0] || '').slice(0, 48);
-    const imgCount = (p.mediaFiles || p.mediaUrls || []).length;
+    const name = (p.machineName || (p.contentPreview || p.content || '').split('\n')[0] || '').slice(0, 48);
+    const imgCount = p.mediaCount ?? (p.mediaFiles || p.mediaUrls || []).length;
     opts += `<option value="${escapeHtml(p.id)}">#${escapeHtml(code)} · ${escapeHtml(name)} (${imgCount} ảnh)</option>`;
   });
   sel.innerHTML = opts;
@@ -3526,8 +3555,8 @@ function shareLatestToGroupsFromApp() {
   }, 150);
 }
 
-function sharePostToGroupsFromApp(postId) {
-  const post = allPosts.find(p => p.id === postId);
+async function sharePostToGroupsFromApp(postId) {
+  const post = await ensureFullPost(postId);
   if (!post) {
     alert('Không tìm thấy dữ liệu bài viết này.');
     return;
@@ -3588,10 +3617,9 @@ async function openPostMediaModal(postId) {
   activePostMediaId = postId;
   let post = getPostMediaById(postId);
 
-  if (!post) {
+  if (!isPostMediaComplete(post)) {
     try {
-      const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`);
-      if (res.ok) post = await res.json();
+      post = await loadPostDetail(postId);
     } catch (e) {}
   }
 
