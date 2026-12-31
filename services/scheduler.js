@@ -9,6 +9,7 @@ const {
   upsertPostToDb,
   fetchAllPostsFromDb,
   fetchDueQueuedPostsFromDb,
+  queryPostsFromDb,
   fetchSettingsFromDb,
   saveSettingsToDb
 } = require('./supabase');
@@ -324,7 +325,13 @@ async function checkAndPublishDuePosts() {
       const [h, m] = currentTimeStr.split(':').map(Number);
       todaySlotDate.setHours(h, m, 0, 0);
 
-      const hasPrimaryPost = posts.some(p => {
+      const recentSlotPosts = await queryPostsFromDb({
+        status: 'posted,queued,pending_media',
+        limit: 30,
+        fields: 'schedule'
+      });
+
+      const hasPrimaryPost = (recentSlotPosts || []).some(p => {
         if (!p.scheduledTime) return false;
         const pDate = new Date(p.scheduledTime);
         return Math.abs(pDate.getTime() - todaySlotDate.getTime()) < 15 * 60 * 1000 &&
@@ -369,9 +376,13 @@ async function checkAndPublishDuePosts() {
 async function getConsecutiveScheduleSlots(count = 1) {
   const settings = await getSettings();
   const scheduleTimes = settings.scheduleTimes || ['08:30', '11:45', '15:30', '20:00'];
-  const posts = await getPosts();
-  const queuedTimes = posts
-    .filter(p => (p.status === 'queued' || p.status === 'pending_media') && p.scheduledTime)
+  const activePosts = await queryPostsFromDb({
+    status: 'queued,processing,pending_media',
+    limit: 100,
+    fields: 'schedule'
+  });
+  const queuedTimes = (activePosts || [])
+    .filter(p => (p.status === 'queued' || p.status === 'processing' || p.status === 'pending_media') && p.scheduledTime)
     .map(p => new Date(p.scheduledTime).getTime());
 
   const slots = [];

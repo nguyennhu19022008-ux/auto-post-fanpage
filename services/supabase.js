@@ -338,16 +338,26 @@ async function queryPostsFromDb({ status, limit = 50, cursor, fields, paged = fa
     ? status.split(',').map(s => s.trim()).filter(Boolean)
     : (Array.isArray(status) ? status : []);
 
-  const selectFields = fields === 'summary'
-    ? 'id,machine_code,machine_name,price,scheduled_time,status,media_files,posted_at,created_at'
-    : POST_DB_FIELDS.join(',');
+  const selectFields = fields === 'schedule'
+    ? 'id,scheduled_time,status'
+    : (fields === 'summary'
+      ? 'id,machine_code,machine_name,price,scheduled_time,status,media_files,posted_at,created_at'
+      : POST_DB_FIELDS.join(','));
 
   const mapResult = (row) => {
     const post = mapPostRow(row);
     if (fields === 'summary') {
-      post.mediaCount = Array.isArray(post.mediaFiles) ? post.mediaFiles.length : 0;
+      const mFiles = Array.isArray(post.mediaFiles) ? post.mediaFiles : [];
+      const firstImg = mFiles.find(m => {
+        const u = typeof m === 'string' ? m : (m && (m.url || m.path) ? (m.url || m.path) : '');
+        return u && !/\.(mp4|mov|webm|mkv|avi)$/i.test(u);
+      });
+      post.thumbnailUrl = firstImg ? (typeof firstImg === 'string' ? firstImg : (firstImg.url || firstImg.path || null)) : null;
+      post.mediaCount = mFiles.length;
       delete post.content;
       delete post.mediaFiles;
+    } else if (fields === 'schedule') {
+      return { id: post.id, scheduledTime: post.scheduledTime, status: post.status };
     }
     return post;
   };
@@ -484,7 +494,7 @@ async function fetchAllPostsFromDb() {
  * Save / Upsert a single post to Supabase
  */
 async function upsertPostToDb(post) {
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       const row = {
         id: post.id,
@@ -522,7 +532,7 @@ async function upsertPostToDb(post) {
  * Delete a post from Supabase
  */
 async function deletePostFromDb(postId) {
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       await supabase.from('posts').delete().eq('id', postId);
     } catch (e) {

@@ -54,33 +54,6 @@ function ensureAlarmsConfigured() {
   chrome.alarms.get(ALARM_PERSONAL, (a) => {
     if (!a) chrome.alarms.create(ALARM_PERSONAL, { periodInMinutes: 5 });
   });
-  chrome.storage.sync.get(['backendUrl'], async (config) => {
-    const backendUrl = (config?.backendUrl || DEFAULT_BACKEND_URL).replace(/\/$/, '');
-    try {
-      const resp = await fetch(`${backendUrl}/api/posts?status=personal_draft,queued&limit=10&paged=1`);
-      if (!resp.ok) return;
-      const raw = await resp.json().catch(() => []);
-      const posts = Array.isArray(raw) ? raw : (raw.items || raw.posts || []);
-      const now = Date.now();
-      const upcoming = posts
-        .map(post => ({
-          post,
-          dueAt: Date.parse(post.scheduledTime || post.scheduleTime || '')
-        }))
-        .filter(({ dueAt }) => Number.isFinite(dueAt) && dueAt > now && dueAt - now < 5 * 60 * 1000)
-        .sort((a, b) => a.dueAt - b.dueAt)[0];
-
-      if (!upcoming) return;
-      chrome.alarms.get(ALARM_PERSONAL_DUE, (existing) => {
-        if (existing) return;
-        chrome.alarms.create(ALARM_PERSONAL_DUE, {
-          when: Math.max(now + 1000, upcoming.dueAt)
-        });
-      });
-    } catch (err) {
-      console.warn('[VG Auto-Personal] Không thể lập lịch alarm sắp đến hạn:', err.message);
-    }
-  });
 }
 
 function runOneTimeV160Migration() {
@@ -573,7 +546,9 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
     return { skipped: true, reason: 'disabled' };
   }
 
-  const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', 'vg_due_personal_etag']);
+  const includeKey = config.autoPersonalIncludeFanpage ? '1' : '0';
+  const etagStorageKey = `vg_due_personal_etag_${includeKey}`;
+  const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', etagStorageKey]);
   const dispatchedMap = localState.vg_dispatched_personal_ids || {};
   const lastAutoAt = localState.vg_last_auto_personal_at || 0;
   const now = Date.now();
@@ -583,13 +558,14 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
   }
 
   try {
-    const url = `${config.backendUrl}/api/extension/due-personal-posts?includeFanpage=${config.autoPersonalIncludeFanpage ? '1' : '0'}`;
+    const url = `${config.backendUrl}/api/extension/due-personal-posts?includeFanpage=${includeKey}`;
     const headers = {};
-    if (!forceManual && localState.vg_due_personal_etag) {
-      headers['If-None-Match'] = localState.vg_due_personal_etag;
+    if (!forceManual && localState[etagStorageKey]) {
+      headers['If-None-Match'] = localState[etagStorageKey];
     }
     const res = await fetch(url, { headers });
     if (res.status === 304) {
+      await storageSet('local', { vg_last_alarm_check: new Date().toISOString() });
       return { checked: true, notModified: true };
     }
     if (res.status === 402) {
@@ -606,7 +582,7 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const etag = res.headers.get('ETag');
     if (etag) {
-      await storageSet('local', { vg_due_personal_etag: etag });
+      await storageSet('local', { [etagStorageKey]: etag });
     }
     const data = await res.json();
 
@@ -759,9 +735,6 @@ chrome.runtime.onStartup.addListener(() => {
   runOneTimeV160Migration();
   setTimeout(() => checkAndRunDuePersonalPosts(false), 5000);
 });
-
-ensureAlarmsConfigured();
-runOneTimeV160Migration();
 
 if (chrome.alarms) {
   chrome.alarms.onAlarm.addListener((alarm) => {

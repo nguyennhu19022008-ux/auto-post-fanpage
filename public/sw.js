@@ -38,7 +38,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keyList) => {
       return Promise.all(
         keyList.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== MEDIA_CACHE) {
             console.log('[ServiceWorker] Deleting obsolete cache:', key);
             return caches.delete(key);
           }
