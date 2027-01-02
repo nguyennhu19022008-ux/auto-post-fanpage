@@ -172,15 +172,13 @@ async function executePost(post) {
     console.error(`[Scheduler] ❌ Thất bại đăng bài [${post.id}]:`, error.message);
   }
 
-  // Update in posts list & Supabase
-  const posts = await getPosts();
-  const index = posts.findIndex(p => p.id === post.id);
-  if (index !== -1) {
-    posts[index] = post;
-  } else {
-    posts.push(post);
+  if (process.env.VG_TEST_MODE === '1') {
+    const posts = await getPosts();
+    const index = posts.findIndex(p => p.id === post.id);
+    if (index !== -1) posts[index] = post;
+    else posts.push(post);
+    await savePosts(posts);
   }
-  await savePosts(posts);
   try {
     await upsertPostToDb(post);
   } catch (e) {
@@ -370,20 +368,22 @@ async function checkAndPublishDuePosts() {
   }
 }
 
+async function getQueuedScheduledTimes() {
+  const posts = await queryPostsFromDb({
+    status: 'queued,processing,pending_media',
+    limit: 200,
+    fields: 'schedule'
+  });
+  return (posts || []).filter(p => p.scheduledTime).map(p => new Date(p.scheduledTime).getTime());
+}
+
 /**
  * Calculate consecutive available slots for batch queueing
  */
 async function getConsecutiveScheduleSlots(count = 1) {
   const settings = await getSettings();
   const scheduleTimes = settings.scheduleTimes || ['08:30', '11:45', '15:30', '20:00'];
-  const activePosts = await queryPostsFromDb({
-    status: 'queued,processing,pending_media',
-    limit: 100,
-    fields: 'schedule'
-  });
-  const queuedTimes = (activePosts || [])
-    .filter(p => (p.status === 'queued' || p.status === 'processing' || p.status === 'pending_media') && p.scheduledTime)
-    .map(p => new Date(p.scheduledTime).getTime());
+  const queuedTimes = await getQueuedScheduledTimes();
 
   const slots = [];
   const now = new Date();
@@ -432,10 +432,7 @@ function startScheduler() {
 async function getNextAvailableScheduleTime() {
   const settings = await getSettings();
   const scheduleTimes = settings.scheduleTimes || ['08:30', '11:45', '15:30', '20:00'];
-  const posts = await getPosts();
-  const queuedTimes = posts
-    .filter(p => (p.status === 'queued' || p.status === 'pending_media') && p.scheduledTime)
-    .map(p => new Date(p.scheduledTime).getTime());
+  const queuedTimes = await getQueuedScheduledTimes();
 
   const now = new Date();
   

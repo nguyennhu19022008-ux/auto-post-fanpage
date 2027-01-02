@@ -14,7 +14,15 @@ const postsCache = {
 
 function mergePostsIntoState(posts) {
   const merged = new Map((allPosts || []).map(p => [p.id, p]));
-  (posts || []).forEach(p => { if (p && p.id) merged.set(p.id, p); });
+  (posts || []).forEach(p => {
+    if (!p || !p.id) return;
+    const prev = merged.get(p.id);
+    if (prev && isPostMediaComplete(prev) && !isPostMediaComplete(p)) {
+      merged.set(p.id, { ...prev, ...p, content: prev.content, mediaFiles: prev.mediaFiles });
+    } else {
+      merged.set(p.id, p);
+    }
+  });
   allPosts = Array.from(merged.values());
 }
 
@@ -1086,7 +1094,9 @@ async function schedulePost(publishImmediately = false, target = 'both') {
       alert('Không thể lưu/đăng: ' + (result.error || 'Lỗi không xác định'));
     }
   } catch (err) {
-    alert('Lỗi đăng bài: ' + err.message);
+    alert((typeof fanpageSuccess !== 'undefined' && fanpageSuccess)
+      ? `✅ Đã đăng Fanpage thành công, nhưng bước Trang Cá Nhân gặp lỗi: ${err.message}`
+      : 'Lỗi đăng bài: ' + err.message);
   }
 }
 
@@ -1404,7 +1414,9 @@ async function publishPostNow(id, target = 'fanpage') {
 
     await loadPosts('queue', true);
   } catch (err) {
-    alert('Lỗi đăng bài: ' + err.message);
+    alert((typeof fanpageSuccess !== 'undefined' && fanpageSuccess)
+      ? `✅ Đã đăng Fanpage thành công, nhưng bước Trang Cá Nhân gặp lỗi: ${err.message}`
+      : 'Lỗi đăng bài: ' + err.message);
   }
 }
 

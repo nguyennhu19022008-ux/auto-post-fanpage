@@ -418,11 +418,16 @@ app.get('/api/posts/:id', async (req, res) => {
   }
 });
 
+async function saveTestPost(post) {
+  if (process.env.VG_TEST_MODE !== '1' || !post) return;
+  const posts = await getPosts();
+  await savePosts(posts.some(p => p.id === post.id) ? posts.map(p => p.id === post.id ? post : p) : [post, ...posts]);
+}
+
 // Attach media to a post from Mobile Quick-Upload or Web (Up to 35 files)
 app.post('/api/posts/:id/attach-media', upload.array('files', 35), async (req, res) => {
   try {
-    const posts = await getPosts();
-    const post = posts.find(p => p.id === req.params.id);
+    const post = await fetchPostByIdFromDb(req.params.id);
     if (!post) return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
 
     const newFiles = [];
@@ -485,7 +490,7 @@ app.post('/api/posts/:id/attach-media', upload.array('files', 35), async (req, r
     }
 
     post.mediaReminderSent = true;
-    await savePosts(posts);
+    await saveTestPost(post);
     await upsertPostToDb(post);
 
     console.log(`[QuickUpload] 📸 Đã cập nhật ${newFiles.length} tệp media cho bài [${post.id}] - Mã #${post.machineCode}`);
@@ -499,8 +504,7 @@ app.post('/api/posts/:id/attach-media', upload.array('files', 35), async (req, r
 // Remove a media file from a post
 app.delete('/api/posts/:id/media/:filename', async (req, res) => {
   try {
-    const posts = await getPosts();
-    const post = posts.find(p => p.id === req.params.id);
+    const post = await fetchPostByIdFromDb(req.params.id);
     if (!post) return res.status(404).json({ error: 'Không tìm thấy bài viết.' });
 
     if (post.mediaFiles) {
@@ -512,7 +516,7 @@ app.delete('/api/posts/:id/media/:filename', async (req, res) => {
         return fname !== targetName && urlBase !== targetName;
       });
     }
-    await savePosts(posts);
+    await saveTestPost(post);
     await upsertPostToDb(post);
     res.json({ success: true, post });
   } catch (error) {
@@ -907,8 +911,7 @@ app.post('/api/extension/personal-posted', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Thiếu postId.' });
     }
 
-    const posts = await getPosts();
-    const post = posts.find(p => p.id === postId);
+    const post = await fetchPostByIdFromDb(postId);
     if (!post) {
       return res.status(404).json({ success: false, error: 'Không tìm thấy bài viết.' });
     }
@@ -926,7 +929,7 @@ app.post('/api/extension/personal-posted', async (req, res) => {
       post.lastMessage = `Lỗi Robot Cá Nhân: ${errorMessage}`;
     }
 
-    await savePosts(posts);
+    await saveTestPost(post);
     await upsertPostToDb(post);
 
     res.json({ success: true, post });
@@ -939,14 +942,12 @@ app.post('/api/extension/personal-posted', async (req, res) => {
 // 9. Trigger Post Immediately
 app.post('/api/posts/:id/publish-now', async (req, res) => {
   try {
-    const posts = await getPosts();
-    const post = posts.find(p => p.id === req.params.id);
+    const post = await fetchPostByIdFromDb(req.params.id);
     if (!post) {
       return res.status(404).json({ success: false, error: 'Không tìm thấy bài viết.' });
     }
 
     const updatedPost = await executePost(post);
-    await upsertPostToDb(updatedPost);
 
     if (updatedPost.status === 'failed') {
       return res.status(500).json({
@@ -970,12 +971,12 @@ app.post('/api/posts/:id/publish-now', async (req, res) => {
 // 10. Delete a Post
 app.delete('/api/posts/:id', async (req, res) => {
   try {
-    let posts = await getPosts();
-    const initialLength = posts.length;
-    posts = posts.filter(p => p.id !== req.params.id);
-
-    if (posts.length !== initialLength) {
-      await savePosts(posts);
+    const post = await fetchPostByIdFromDb(req.params.id);
+    if (post) {
+      if (process.env.VG_TEST_MODE === '1') {
+        const posts = await getPosts();
+        await savePosts(posts.filter(p => p.id !== post.id));
+      }
       await deletePostFromDb(req.params.id);
       res.json({ success: true, message: 'Đã xóa bài viết khỏi danh sách.' });
     } else {

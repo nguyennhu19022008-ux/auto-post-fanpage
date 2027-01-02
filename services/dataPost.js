@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { supabase, upsertPostToDb } = require('./supabase');
+const isTestMode = () => process.env.VG_TEST_MODE === '1';
 const {
   getNextAvailableScheduleTime,
   executePost,
@@ -194,11 +195,11 @@ function writeLocalQueue(queue) {
  * Load all model templates (Supabase Cloud with local fallback)
  */
 async function loadAllTemplates() {
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       const { data, error } = await supabase
         .from('model_templates')
-        .select('*')
+        .select('id,model_key,model_name,brand,cpu,ram,ssd,screen,standard_config,price_min,price_max,price_display,price_range_category,status,base_ai_prompt,media_files,tags,post_count,last_posted_at,created_at,updated_at')
         .order('created_at', { ascending: false });
 
       if (!error && Array.isArray(data) && data.length > 0) {
@@ -246,7 +247,7 @@ async function saveTemplateRecord(tpl) {
   }
   writeLocalTemplates(localList);
 
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       const row = {
         id: tpl.id,
@@ -284,7 +285,7 @@ async function deleteTemplateRecord(id) {
   const filtered = localList.filter(t => t.id !== id && t.model_key !== id);
   writeLocalTemplates(filtered);
 
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       await supabase.from('model_templates').delete().eq('id', id);
     } catch (e) {}
@@ -682,7 +683,7 @@ async function enqueueCircularPost(params = {}) {
   writeLocalQueue(queue);
 
   // Save to Supabase Cloud if available
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       await supabase.from('circular_posts_queue').upsert({
         id: queueItem.id,
@@ -716,11 +717,11 @@ async function enqueueCircularPost(params = {}) {
  * 8. GET CIRCULAR QUEUE
  */
 async function getCircularQueue() {
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       const { data, error } = await supabase
         .from('circular_posts_queue')
-        .select('*')
+        .select('id,template_id,model_name,scheduled_time,priority,rewrite_style,ai_rewritten_content,media_files,status,post_id,fb_post_id,fb_post_url,execution_log,created_at,updated_at,posted_at')
         .order('scheduled_time', { ascending: true });
 
       if (!error && Array.isArray(data) && data.length > 0) {
@@ -744,7 +745,7 @@ async function deleteCircularQueueItem(id) {
 
   writeLocalQueue(filtered);
 
-  if (supabase) {
+  if (supabase && !isTestMode()) {
     try {
       await supabase.from('circular_posts_queue').delete().eq('id', id);
     } catch (e) {}
@@ -880,7 +881,7 @@ async function triggerCircularPost(params = {}) {
       writeLocalQueue(queue);
     }
 
-    if (supabase) {
+    if (supabase && !isTestMode()) {
       try {
         await supabase.from('circular_posts_queue').update({
           status: 'completed',

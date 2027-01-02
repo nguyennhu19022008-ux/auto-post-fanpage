@@ -65,11 +65,13 @@ function isTestMode() {
   return process.env.VG_TEST_MODE === '1';
 }
 
-function readLocalPosts() {
-  const runtime = require('../utils/runtime');
-  const files = process.env.VG_DATA_DIR
-    ? [runtime.dataFile('posts.json')]
-    : [runtime.tmpFile('posts.json'), runtime.dataFile('posts.json')];
+function isQuota402Error(err) {
+  return [err?.status, err?.statusCode].some(s => s === 402 || s === '402') ||
+    err?.code === 'exceed_egress_quota' ||
+    String(err?.message || '').includes('exceed_egress_quota');
+}
+
+function readJsonFallback(files, continueOnError = false) {
   for (const file of files) {
     try {
       if (fs.existsSync(file)) {
@@ -77,9 +79,18 @@ function readLocalPosts() {
       }
     } catch (e) {
       console.error('[Supabase] Error reading fallback posts:', e.message);
+      if (!continueOnError) break;
     }
   }
   return [];
+}
+
+function readLocalPosts() {
+  const runtime = require('../utils/runtime');
+  const files = process.env.VG_DATA_DIR
+    ? [runtime.dataFile('posts.json')]
+    : [runtime.tmpFile('posts.json'), runtime.dataFile('posts.json')];
+  return readJsonFallback(files, true);
 }
 
 /**
@@ -131,13 +142,7 @@ async function uploadToSupabaseStorage(fileBuffer, originalFilename, mimetype) {
 
     if (error) {
       console.error('[Supabase Storage Upload Error]', error.message);
-      const msg = String(error.message || '');
-      if (
-        error.status === 402 ||
-        error.statusCode === 402 ||
-        error.code === 'exceed_egress_quota' ||
-        msg.includes('exceed_egress_quota')
-      ) {
+      if (isQuota402Error(error)) {
         return {
           error: 'STORAGE_EGRESS_QUOTA',
           retryable: false,
@@ -161,13 +166,7 @@ async function uploadToSupabaseStorage(fileBuffer, originalFilename, mimetype) {
     };
   } catch (err) {
     console.error('[Supabase Storage Exception]', err.message);
-    const msg = String(err.message || '');
-    if (
-      err.status === 402 ||
-      err.statusCode === 402 ||
-      err.code === 'exceed_egress_quota' ||
-      msg.includes('exceed_egress_quota')
-    ) {
+    if (isQuota402Error(err)) {
       return {
         error: 'STORAGE_EGRESS_QUOTA',
         retryable: false,
@@ -480,7 +479,7 @@ async function fetchAllPostsFromDb() {
     try {
       const { data, error } = await supabase
         .from('posts')
-        .select('*')
+        .select(POST_DB_FIELDS.join(','))
         .order('created_at', { ascending: false });
 
       if (!error && Array.isArray(data)) {
@@ -513,19 +512,7 @@ async function fetchAllPostsFromDb() {
 
   // Fallback to /tmp/posts.json or local posts.json
   const runtime = require('../utils/runtime');
-  const tmpFile = runtime.tmpFile('posts.json');
-  const localFile = runtime.dataFile('posts.json');
-  try {
-    if (fs.existsSync(tmpFile)) {
-      return JSON.parse(fs.readFileSync(tmpFile, 'utf8') || '[]');
-    }
-    if (fs.existsSync(localFile)) {
-      return JSON.parse(fs.readFileSync(localFile, 'utf8') || '[]');
-    }
-  } catch (e) {
-    console.error('Error reading fallback local posts:', e);
-  }
-  return [];
+  return readJsonFallback([runtime.tmpFile('posts.json'), runtime.dataFile('posts.json')], false);
 }
 
 /**

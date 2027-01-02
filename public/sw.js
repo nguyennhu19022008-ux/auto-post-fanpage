@@ -38,7 +38,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keyList) => {
       return Promise.all(
         keyList.map((key) => {
-          if (key !== CACHE_NAME && key !== MEDIA_CACHE) {
+          if (key.startsWith('vg-laptop-app-') && key !== CACHE_NAME) {
             console.log('[ServiceWorker] Deleting obsolete cache:', key);
             return caches.delete(key);
           }
@@ -76,6 +76,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(event.request).catch(() => {
         return new Response(JSON.stringify({ error: 'Mất kết nối mạng' }), {
+          status: url.pathname.startsWith('/api/') ? 503 : 200,
           headers: { 'Content-Type': 'application/json' }
         });
       })

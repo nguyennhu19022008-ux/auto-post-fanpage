@@ -10,9 +10,7 @@
 const DEFAULT_BACKEND_URL = 'https://auto-post-fanpage-coral.vercel.app';
 const DEFAULT_FANPAGE_URL = 'https://www.facebook.com/profile.php?id=61590327190720';
 const ALARM_PERSONAL = 'vgAutoPersonalCheck';
-const ALARM_PERSONAL_DUE = 'vgAutoPersonalDue';
 const ALARM_GROUP = 'vgGroupShareTick';
-const ALARM_GROUP_IMMEDIATE = 'vgGroupShareImmediate';
 const ALARM_GROUP_WATCHDOG = 'vgGroupWatchdog';
 const MIN_AUTO_POST_GAP_MS = 15 * 1000;
 const MAX_AUTO_RETRIES_PER_GROUP = 1; // Thất bại -> tự thử lại tối đa 1 lần, vẫn lỗi thì bỏ qua
@@ -215,7 +213,6 @@ async function scheduleNextGroupCheck(delayMs) {
   const queue = Array.isArray(state.vg_group_share_queue) ? state.vg_group_share_queue : [];
 
   await clearAlarm(ALARM_GROUP);
-  await clearAlarm(ALARM_GROUP_IMMEDIATE);
 
   if (queue.length === 0) return;
 
@@ -235,6 +232,9 @@ async function handleGroupWatchdog() {
   const targetJobId = activeJob.id || `${activeJob.postId}_${activeJob.groupUrl}`;
   const elapsedMs = Date.now() - (Number(activeJob.startedAt) || Date.now());
   if (elapsedMs <= 5 * 60 * 1000) {
+    chrome.alarms?.create(ALARM_GROUP_WATCHDOG, {
+      when: Date.now() + (5 * 60 * 1000 - elapsedMs) + 1000
+    });
     return { skipped: true, reason: 'watchdog_not_expired' };
   }
 
@@ -541,7 +541,7 @@ async function processNextGroupShare(forceImmediate = false) {
     );
 
     if (chrome.alarms) {
-      chrome.alarms.create(ALARM_GROUP_WATCHDOG, { delayInMinutes: 1.3 });
+      chrome.alarms.create(ALARM_GROUP_WATCHDOG, { delayInMinutes: 5 });
     }
 
     return { dispatched: true, groupUrl: nextTask.groupUrl, remaining: queue.length };
@@ -568,7 +568,8 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
 
     const includeKey = config.autoPersonalIncludeFanpage ? '1' : '0';
     const etagStorageKey = `vg_due_personal_etag_${includeKey}`;
-    const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', etagStorageKey]);
+    const snapshotKey = `vg_due_personal_snapshot_${includeKey}`;
+    const localState = await storageGet('local', ['vg_dispatched_personal_ids', 'vg_last_auto_personal_at', etagStorageKey, snapshotKey]);
     const dispatchedMap = localState.vg_dispatched_personal_ids || {};
     const lastAutoAt = localState.vg_last_auto_personal_at || 0;
     const now = Date.now();
@@ -579,13 +580,13 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
 
     const url = `${config.backendUrl}/api/extension/due-personal-posts?includeFanpage=${includeKey}`;
     const headers = {};
-    if (!forceManual && localState[etagStorageKey]) {
+    if (!forceManual && localState[etagStorageKey] && Array.isArray(localState[snapshotKey])) {
       headers['If-None-Match'] = localState[etagStorageKey];
     }
-    const res = await fetch(url, { headers });
-    if (res.status === 304) {
-      await storageSet('local', { vg_last_alarm_check: new Date().toISOString() });
-      return { checked: true, notModified: true };
+    let res = await fetch(url, { headers });
+    if (res.status === 304 && !Array.isArray(localState[snapshotKey])) {
+      await storageRemove('local', [etagStorageKey]);
+      res = await fetch(url, { cache: 'reload' });
     }
     if (res.status === 402) {
       await storageSet('local', {
@@ -598,14 +599,17 @@ async function checkAndRunDuePersonalPosts(forceManual = false) {
       });
       return { checked: false, quotaExceeded: true, status: 402 };
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const etag = res.headers.get('ETag');
-    if (etag) {
-      await storageSet('local', { [etagStorageKey]: etag });
+    if (!res.ok && res.status !== 304) throw new Error(`HTTP ${res.status}`);
+    const posts = (res.status === 304 ? localState[snapshotKey] : (await res.json()).posts) || [];
+    if (res.status === 200) {
+      const toSave = { [snapshotKey]: posts };
+      const etag = res.headers.get('ETag');
+      if (etag) toSave[etagStorageKey] = etag;
+      else await storageRemove('local', [etagStorageKey]);
+      await storageSet('local', toSave);
     }
-    const data = await res.json();
 
-    const dueList = (data.posts || []).filter(p => !dispatchedMap[p.id]);
+    const dueList = posts.filter(p => !dispatchedMap[p.id]);
     await storageSet('local', {
       vg_last_alarm_check: new Date().toISOString(),
       vg_last_due_count: dueList.length
@@ -762,13 +766,13 @@ chrome.runtime.onStartup.addListener(() => {
 
 if (chrome.alarms) {
   chrome.alarms.onAlarm.addListener((alarm) => {
-    if (alarm.name === ALARM_PERSONAL || alarm.name === ALARM_PERSONAL_DUE) {
+    if (alarm.name === ALARM_PERSONAL) {
       checkAndRunDuePersonalPosts(false);
     }
     if (alarm.name === ALARM_GROUP_WATCHDOG) {
       handleGroupWatchdog();
     }
-    if (alarm.name === ALARM_GROUP || alarm.name === ALARM_GROUP_IMMEDIATE) {
+    if (alarm.name === ALARM_GROUP) {
       processNextGroupShare(false);
     }
   });
